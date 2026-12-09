@@ -1,11 +1,12 @@
 import {I} from './dayline-icons.js';
+import {designUI} from './design-system.js';
 
 export const consultationChannels=['전화','방문','문자','기타'];
 const channelIcons={전화:'phone',방문:'visits',문자:'consultations',기타:'book'};
 const summarySections=[
- ['customer_requests','고객 요청사항'],
- ['consultation_and_promises','상담 및 약속내용'],
- ['reference_notes','참고사항']
+ ['customer_requests','고객 요청사항','consultations'],
+ ['consultation_and_promises','상담 및 약속 내용','events'],
+ ['reference_notes','참고사항','notebookPen']
 ];
 const channelGroup=value=>consultationChannels.includes(value)?value:'기타';
 const normalized=value=>String(value??'').normalize('NFKC').toLocaleLowerCase('ko-KR');
@@ -27,25 +28,27 @@ export function consultationGroups(records,customers,{query='',channel='전체'}
 }
 
 export function consultationViews({esc,dat,act,formatDate}){
+ const ui=designUI(esc);
  function row(note,name,showDate=false){
    const current=note.analysis&&!note.analysis.stale?note.analysis:null;
    const summary=summarySections.flatMap(([key])=>current?.[key]??[]).join(' · ');
-   const preview=(summary||note.summary||'').trim().replace(/\s+/g,' ').slice(0,260);
-   const title=note.title?.trim();
-   return '<button type="button" class="consultation-row" data-act="record" data-type="consultations" '+dat('id',note.id)+'>'+
-     '<span class="consultation-channel-icon">'+I(channelIcons[channelGroup(note.channel)])+'</span>'+
-     '<span class="consultation-row-copy"><span class="consultation-row-meta"><strong>'+esc(name)+'</strong><span>'+
-       esc(showDate?[formatDate(note.date),note.channel||'기타'].join(' · '):note.channel||'기타')+'</span>'+(note.analysis?'<span class="consultation-summary-badge">'+
-       (note.analysis.stale?'이전 MARTIN 요약':'MARTIN 요약')+'</span>':'')+'</span>'+
-     (title?'<span class="consultation-row-title">'+esc(title)+'</span>':'')+
-     '<span class="consultation-preview">'+esc(preview)+'</span></span>'+I('next')+'</button>';
+   const preview=(summary||note.summary||note.title||'').trim().replace(/\s+/g,' ').slice(0,260);
+   const annotation=(note.analysis?'<span class="consultation-summary-mark" role="img" aria-label="'+
+     (note.analysis.stale?'이전 MARTIN 요약':'MARTIN 요약')+'">'+I('briefings')+'</span>':'')+
+     (showDate?'<small>'+esc(formatDate(note.date))+'</small>':'');
+   return '<button type="button" class="ds-item consultation-row" data-act="record" data-type="consultations" '+dat('id',note.id)+'><span class="ds-visually-hidden">'+esc(note.channel||'기타')+'</span>'+
+     ui.item({icon:channelIcons[channelGroup(note.channel)],title:name,description:preview,annotation,trailing:I('next')})+'</button>';
  }
- function summary(analysis,{stale=analysis?.stale}={}){
+ function summary(analysis,{stale=analysis?.stale,retry='',open=true}={}){
    if(!analysis)return '';
-   return '<h3>MARTIN 요약</h3>'+(stale?'<p class="quiet">이전 상담 내용으로 작성된 요약이에요.</p>':'')+
-     summarySections.map(([key,label])=>'<section><h4>'+label+'</h4>'+
-       (analysis[key]?.length?'<ul>'+analysis[key].map(value=>'<li>'+esc(value)+'</li>').join('')+'</ul>':
-        '<p class="quiet">해당 사항 없음</p>')+'</section>').join('');
+   const groups=summarySections.map(([key,label,icon])=>'<section class="ds-item">'+
+     '<span class="ds-icon">'+I(icon)+'</span><div><h4>'+label+'</h4>'+
+     (analysis[key]?.length?analysis[key].map(value=>'<p>'+esc(value)+'</p>').join(''):
+       '<p class="quiet">해당 사항 없음</p>')+'</div></section>').join('');
+   return '<details class="ds-ai-card consultation-summary"'+(open?' open':'')+'>'+
+     ui.aiHeading('summary',{title:'MARTIN 요약',description:'상담 내용 정리가 완료되었습니다.'})+
+     '<div class="consultation-summary-body">'+(stale?'<p class="quiet">이전 상담 내용으로 작성된 요약이에요.</p>':'')+
+     '<div class="ds-list ds-ai-summary">'+groups+'</div>'+retry+'</div></details>';
  }
  function detail(note,name){
    const attr=dat('type','consultations')+' '+dat('id',note.id);
@@ -55,15 +58,13 @@ export function consultationViews({esc,dat,act,formatDate}){
      esc([formatDate(note.date),note.time,note.channel||'기타'].filter(Boolean).join(' · '))+'</p></header>'+
      (note.title?'<h3>'+esc(note.title)+'</h3>':'')+'<section><h3>상담 원문</h3><p class="consultation-original">'+
      esc(note.summary)+'</p></section>'+
-     (note.analysis?'<section class="consultation-analysis-result">'+summary(note.analysis)+'</section>':'')+
+     (note.analysis?'<section aria-label="MARTIN 요약">'+summary(note.analysis,{retry:act('consultationReanalyze','다시 요약하기','ds-retry',attr,'refresh')})+'</section>':'')+
      extra.filter(([,value])=>value).map(([label,value])=>'<section><h3>'+label+'</h3><p class="consultation-original">'+esc(value)+'</p></section>').join('')+
      '<div class="formactions">'+act('delete','삭제','textbtn danger push',attr)+act('edit','수정','btn',attr,'edit')+'</div></article>';
  }
  function channels(selected){
    const choices=consultationChannels.includes(selected)?consultationChannels:[...consultationChannels,selected];
-   return '<fieldset class="consultation-channels wide"><legend>상담 채널</legend><div>'+
-     choices.map(value=>'<label><input type="radio" name="channel" value="'+esc(value)+'" '+(value===selected?'checked':'')+
-       '><span>'+esc(value)+'</span></label>').join('')+'</div></fieldset>';
+   return ui.radioGroup({label:'상담 채널',name:'channel',values:choices,selected,classes:'wide'});
  }
  return {row,summary,detail,channels};
 }

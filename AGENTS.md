@@ -6,3 +6,5 @@
 - 상담 원문, 기존 API 호환성, 계정별 데이터 격리, 게스트 AI 로그인 제한과 요금제 권한을 보존한다. 실제 고객 데이터·DB 사본·토큰·비밀값을 커밋하거나 AI 프롬프트에 넣지 않는다.
 - 검증은 `node --test tests/*.test.mjs portable/*.test.mjs`, `npm run typecheck`, `npm run build`로 한다. 검증하지 못한 사항은 PR에 명시한다.
 - GitHub 병합과 ChatGPT Sites 운영 배포는 별도로 진행한다. 운영 배포나 DB 마이그레이션은 해당 작업에 명시된 범위에서만 수행한다.
+
+- 화면 및 스타일 변경은 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)를 준수한다. 공통 토큰과 컴포넌트를 우선 재사용한다.

@@ -32,3 +32,21 @@ test('consultation list uses a current summary and detail preserves the original
  assert.match(view.detail(row,'테스트 고객'),/상담 원문.*원문 첫 줄\n&lt;원문 두 번째 줄>.*MARTIN 요약/s);
  assert.match(view.channels('온라인'),/value="온라인" checked/);
 });
+
+test('stored summary uses one disclosure and keeps retry outside its header',()=>{
+ const view=consultationViews({esc:String,dat:()=>'',act:()=>'',formatDate:String});
+ const analysis={customer_requests:['비교 요청'],consultation_and_promises:['금요일 발송'],reference_notes:['문자 안내']};
+ const summary=view.summary(analysis,{retry:'<button>다시 요약하기</button>'});
+ assert.match(summary,/<details[^>]* open>/);
+ assert.match(summary,/<\/summary>.*고객 요청사항.*상담 및 약속 내용.*참고사항.*다시 요약하기/s);
+ assert.doesNotMatch(summary,/<summary[^>]*>[^]*?data-act=/);
+ assert.equal((summary.match(/class="ds-list ds-ai-summary"/g)||[]).length,1);
+});
+
+test('consultation radio group shares the native single-select markup',()=>{
+ const view=consultationViews({esc:String,dat:()=>'',act:()=>'',formatDate:String});
+ const html=view.channels('온라인');
+ assert.match(html,/<fieldset class="ds-radio wide"><legend>상담 채널<\/legend>/);
+ assert.equal((html.match(/type="radio" name="channel"/g)||[]).length,5);
+ assert.equal((html.match(/ checked/g)||[]).length,1);
+});
