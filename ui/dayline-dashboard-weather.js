@@ -1,3 +1,4 @@
+import {designUI} from './design-system.js';
 import {consultationChannels,consultationGroups,consultationViews,growConsultationText} from './consultation-view.js';
 import {parseCustomerCSV,serializeCustomerCSV} from './customer-csv.js';
 import {guestHasData,guestRequest,guestWorkspace} from './guest-work.js';
@@ -30,6 +31,13 @@ let state,version,aiEnabled=false,page='dashboard',chosenDay=today(),month=chose
 let radarDebounce;
 let modalContext=null;
 const D=$('#dialog');
+function fitDialogToViewport(){
+ const viewport=window.visualViewport;
+ if(viewport?.scale===1)D.style.setProperty('--ds-viewport-height',Math.floor(viewport.height)+'px');
+ else D.style.removeProperty('--ds-viewport-height');
+}
+window.visualViewport?.addEventListener('resize',fitDialogToViewport);
+fitDialogToViewport();
 const tag=(t,c='')=>'<span class="tag '+c+'">'+esc(t)+'</span>';
 const act=(name,text,cls='minor',extra='',ico='')=>'<button type="button" class="'+cls+'" data-act="'+name+'" '+extra+'>'+(ico?I(ico):'')+esc(text)+'</button>';
 const dat=(key,val)=>'data-'+key+'="'+esc(val)+'"';
@@ -38,6 +46,7 @@ const navBtn=(p,text,cls='textbtn')=>act('nav',text,cls,dat('page',p));
 const empty=(icon,title,sub='',action='')=>'<div class="empty"><span class="iconbox">'+I(icon)+'</span><strong>'+esc(title)+'</strong>'+(sub?'<p>'+esc(sub)+'</p>':'')+action+'</div>';
 const panel=(icon,title,body,action='',titleAction='')=>'<section class="panel"><div class="sectionhead"><div class="cardtitle">'+I(icon)+'<h2>'+esc(title)+'</h2>'+titleAction+'</div>'+action+'</div>'+body+'</section>';
 const head=(title,sub='',action='')=>'<div class="pagehead"><div><h1>'+esc(title)+'</h1>'+(sub?'<p class="sub">'+esc(sub)+'</p>':'')+'</div>'+action+'</div>';
+const design=designUI(esc);
 const isPermitted=id=>!id || byId('customers',id)?.contact_permission;
 function toast(text){clearTimeout(toastTimer);$('#toast').textContent=text;toastTimer=setTimeout(()=>$('#toast').textContent='',3800)}
 let account=null;
@@ -68,7 +77,7 @@ function askLogin(feature='martin',route=page){
    loginButton(route,feature)+'</div></div>';
  if(!dialog.open)dialog.showModal();
 }
-const guestActions={chatOpen:'martin',radarRun:'radar',radarProbe:'radar',organizeIntake:'customers',consultationAnalyze:'consultations',generate:'drafts',birthdayDraft:'drafts',refineDraft:'drafts',testAI:'settings',disableExternalAI:'settings'};
+const guestActions={chatOpen:'martin',radarRun:'radar',radarProbe:'radar',organizeIntake:'customers',consultationAnalyze:'consultations',consultationReanalyze:'consultations',generate:'drafts',birthdayDraft:'drafts',refineDraft:'drafts',testAI:'settings',disableExternalAI:'settings'};
 function accountPanel(){
  if(isGuest())return panel('settings','게스트','<p>'+esc(guestNotice)+'</p>'+loginButton('settings'));
  return panel('settings','내 계정','<p>'+esc(account.email||'로그인된 계정')+'</p><p>이 계정에 저장한 기록은 다른 기기에서도 열 수 있어요.</p><div class="inlineactions">'+act('deviceImport','이 기기 기록 가져오기')+'<a class="minor" target="_top" href="/signout-with-chatgpt?return_to=/">로그아웃</a></div>');
@@ -439,14 +448,14 @@ function crmProfile(c){
 function consultationResults(){
  const groups=consultationGroups(state.consultations,state.customers,{query:consultationQuery,channel:consultationFilter});
  return [...groups].map(([date,rows])=>'<section class="consultation-day"><h2><time datetime="'+esc(date)+'">'+
-   esc(consultationDate(date))+'</time></h2>'+rows.map(consultRow).join('')+'</section>').join('')||
+   esc(shortDate(date))+'</time></h2><div class="ds-list">'+rows.map(consultRow).join('')+'</div></section>').join('')||
    '<p class="quiet consultation-empty">'+(state.consultations.length?'조건에 맞는 상담이 없어요.':'저장한 상담 기록이 없어요.')+'</p>';
 }
 function consultations(){
  return '<div class="consultation-page">'+head(consultationQA?'가상 상담 기록':'상담 기록',
    consultationQA?'가상 고객 데이터만 입력하세요. 분석을 실행하면 원문이 Gemma에 전달돼요.':'',
    newBtn('consultations','상담 등록'))+
-   '<label class="consultation-search">'+I('search')+'<input id="consultationQuery" type="search" aria-label="고객 이름 및 상담 내용 검색" placeholder="고객 이름 또는 상담 내용 검색" value="'+esc(consultationQuery)+'"></label>'+
+   '<label class="ds-search consultation-search">'+I('search')+'<input id="consultationQuery" type="search" aria-label="고객 이름 및 상담 내용 검색" placeholder="고객 이름 또는 상담 내용 검색" value="'+esc(consultationQuery)+'"></label>'+
    '<div class="consultation-filters" role="group" aria-label="상담 채널 필터">'+['전체',...consultationChannels].map(channel=>
      act('consultationFilter',channel,'minor',dat('channel',channel)+' aria-pressed="'+(channel===consultationFilter)+'"')).join('')+
    '</div><div id="consultationResults">'+consultationResults()+'</div></div>';
@@ -582,14 +591,17 @@ function customerForm(id){
  const group=(icon,title,description,body)=>'<details class="registration-section"><summary>'+
   '<span class="registration-icon">'+I(icon)+'</span><span class="registration-label"><b>'+title+'</b><small>'+description+'</small></span>'+
   '<span class="registration-toggle" aria-hidden="true">'+I('plus')+I('minus')+'</span></summary><div class="formgrid registration-fields">'+body+'</div></details>';
- const gender='<fieldset class="registration-gender"><legend>성별</legend><div><label><input type="radio" name="gender" value="남성" '+(old.gender==='남성'?'checked':'')+'> 남성</label><label><input type="radio" name="gender" value="여성" '+(old.gender==='여성'?'checked':'')+'> 여성</label>'+act('clearGender','선택 해제','textbtn')+'</div></fieldset>';
+ const gender=design.radioGroup({label:'성별',name:'gender',values:['남성','여성'],selected:old.gender,
+   classes:'registration-gender',extra:act('clearGender','선택 해제','textbtn')});
  const basic=isGuest()?field('고객 별칭 *',input('name',old.name,'text',true),true):field('고객 이름 *',input('name',old.name,'text',true),true)+field('생년월일',input('birth',old.birth,'date'))+gender+field('전화번호',input('phone',old.phone,'tel'))+field('직업',input('occupation',old.occupation));
  const extra=group('shieldCheck','보험 가입 정보','보험사, 보험 종류, 만료·갱신 예정일',
   allPolicies.map((contract,index)=>'<div class="formgrid wide customer-policy">'+(allPolicies.length>1?'<strong class="wide">계약 '+(index+1)+'</strong>':'')+crmInputs(policyFields,contract,index?'policy'+index+'_':'policy_')+'</div>').join('')+(old.renewal_at&&!allPolicies.some(p=>p.renewal===old.renewal_at)?'<small class="wide">기존 갱신 예정일 '+esc(old.renewal_at)+'</small>':''))+
   group('phone','연락 관리','최근 연락일, 다음 연락 예정일',
   field('최근 연락일',input('last_contact_at',old.last_contact_at,'date'))+field('다음 연락 예정일',input('next_contact_at',old.next_contact_at,'date')))+
   group('notebookPen','고객 메모','기억해 둘 내용을 자유롭게 작성',field('메모',area('notes',old.notes),true));
- const ai='<details class="registration-ai"><summary><span class="registration-icon">'+I('briefings')+'</span><span class="registration-label"><b>MARTIN으로 추가 정보 작성</b><small>자유롭게 입력하면 AI가 정보를 분류합니다.</small></span>'+I('next')+'</summary>'+
+ const ai='<details class="ds-ai-card registration-ai">'+design.aiHeading('summary',{
+   title:'MARTIN으로 추가 정보 작성',description:'자유롭게 입력하면 AI가 정보를 분류합니다.'
+ })+
   '<div class="registration-fields">'+field('추가 정보','<textarea id="intakeSource" maxlength="5000" rows="5" placeholder="보험사, 보험 종류, 연락일 또는 메모를 입력하세요."></textarea>')+
   act('organizeIntake','MARTIN으로 정리하기','btn')+'<div id="intakeReview" aria-live="polite"></div></div></details>';
  modal(title,'<form id="editForm" class="customer-registration"><section aria-labelledby="registrationBasic"><h3 id="registrationBasic">기본 정보</h3><div class="formgrid">'+basic+'</div></section>'+
@@ -686,7 +698,7 @@ function workFeedback(form,context){
    ?'원문이나 날짜가 변경됐어요. 최신 내용으로 다시 정리할 수 있어요.':extracted
    ?(type==='events'?'확인한 시간 · '+extracted.start+(extracted.end?'–'+extracted.end:' 시작'):'원문에서 확인한 마감일 · '+extracted):'');
  form.querySelector('.work-loading').innerHTML=context.analyzing?
-   '<div class="consultation-loading" role="status">'+I('briefings')+'<span>MARTIN이 '+context.label+' 내용을 정리하고 있어요.</span><span class="consultation-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="consultation-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>':'';
+   design.loading('MARTIN이 '+context.label+' 내용을 정리하고 있어요.'):'';
 }
 function workBody(text){
  const blocks=[];
@@ -710,19 +722,17 @@ function openConsultationForm({old,customer,date,channel,event,info='',before=''
  const fields=field('고객 선택'+(event?'':' *'),customerSelect(customer,!event))+
    field('상담일 *',input('date',date,'date',true))+consultationUI.channels(channel)+
    field('상담 내용 *','<textarea name="summary" rows="6" maxlength="4000" required placeholder="상담 내용을 입력하세요.">\n'+esc(old.summary)+'</textarea>',true);
- const analysis='<div class="wide consultation-analysis">'+
-   act('consultationAnalyze','MARTIN 요약·정리','consultation-analyze','aria-describedby="consultation-analysis-help"','briefings')+
-   '<p id="consultation-analysis-help" class="quiet">고객 요청, 약속, 참고사항을 정리해요.</p>'+
-   '<p class="consultation-analysis-status" role="status"></p><div class="consultation-analysis-result"></div></div>';
+ const analysis='<div class="wide consultation-analysis"><div class="consultation-analysis-content"></div>'+
+   '<p class="consultation-analysis-status" role="status"></p></div>';
  modal(event?'미팅 결과 기록':id?'상담 기록 수정':'상담 기록 등록',info+
    '<form id="editForm" class="consultation-form consultation-editor"><div class="formgrid">'+before+fields+after+analysis+'</div>'+
-   '<div class="formactions"><button class="btn">'+(event?.visit?'기록 및 방문 완료':id?'저장':'상담 기록 저장')+'</button></div></form>',
+   '<div class="formactions">'+act('close','취소','minor')+'<button class="btn">'+(event?.visit?'기록 및 방문 완료':id?'저장':'상담 기록 저장')+'</button></div></form>',
    {type:'consultations',id,eventId:event?.id,isVisit:Boolean(event?.visit),old});
  const form=$('#editForm',D),context=modalContext;
  context.analysis=old.analysis;
  context.analysisSource=consultationInput(form);
  growConsultationText(form);
- form.addEventListener('input',()=>refreshConsultationAnalysis(form,context));
+ form.addEventListener('input',()=>refreshConsultationAnalysis(form,context,false));
  refreshConsultationAnalysis(form,context);
 }
 function meetingForm(eventId){
@@ -744,18 +754,26 @@ function consultationInput(form){
  const original=modalContext?.old?.summary;
  return {customer_id,date,channel,summary:original?.replace(/\r\n?/g,'\n')===summary?original:summary,...(event_id?{event_id}:{})};
 }
-function refreshConsultationAnalysis(form,context){
+function refreshConsultationAnalysis(form,context,rebuild=true){
  const input=consultationInput(form);
- const button=form.querySelector('[data-act="consultationAnalyze"]');
- button.disabled=context.analyzing||!input.summary.trim();
- button.setAttribute('aria-busy',String(Boolean(context.analyzing)));
- button.innerHTML=I('briefings')+(context.analyzing?'분석 중':context.analysis?'다시 요약하기':'MARTIN 요약·정리');
  const stale=context.analysis?.stale||JSON.stringify(input)!==JSON.stringify(context.analysisSource);
- const status=form.querySelector('.consultation-analysis-status');
- status.textContent=context.analysisError||(!context.analyzing&&context.analysis&&stale?'상담 내용이 변경됐어요. 최신 내용으로 다시 분석할 수 있어요.':'');
- const result=form.querySelector('.consultation-analysis-result');
- result.innerHTML=context.analyzing?
-   '<div class="consultation-loading" role="status">'+I('briefings')+'<span>MARTIN이 상담 내용을 분석하고 있어요.</span><span class="consultation-dots" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="consultation-skeleton" aria-hidden="true"><i></i><i></i><i></i></div>':consultationUI.summary(context.analysis,{stale});
+ const content=$('.consultation-analysis-content',form);
+ if(rebuild){
+   const focused=content.contains(document.activeElement);
+   const wasOpen=$('details',content)?.open??true;
+   content.innerHTML=context.analyzing
+     ?'<div class="ds-ai-card">'+design.loading('상담 내용을 분석하고 있습니다.')+'</div>'
+     :context.analysis
+       ?consultationUI.summary(context.analysis,{stale,open:wasOpen,retry:act('consultationAnalyze','다시 요약하기','ds-retry','','refresh')})
+       :'<div class="ds-ai-card">'+design.aiHeading('button',{title:'MARTIN 요약·정리',description:'상담 내용에서 핵심 정보를 정리합니다.'},
+         'type="button" data-act="consultationAnalyze"')+'</div>';
+   content.setAttribute('aria-busy',String(Boolean(context.analyzing)));
+   if(focused)$('summary,button',content)?.focus({preventScroll:true});
+ }
+ const button=$('[data-act="consultationAnalyze"]',content);
+ if(button)button.disabled=!input.summary.trim();
+ $('.consultation-analysis-status',form).textContent=context.analysisError||
+   (!context.analyzing&&context.analysis&&stale?'현재 상담 내용과 요약의 원문이 달라요. 다시 요약할 수 있어요.':'');
 }
 
 function record(type,id){const o=byId(type,id);if(!o)return;
@@ -835,8 +853,10 @@ const actions={
  scheduleTaskFilter:({filter})=>{if(!['pending','date','done'].includes(filter))return;taskFilter=filter;render();$('.schedule-filter[aria-pressed=true]')?.focus({preventScroll:true});},
 
  disableExternalAI:()=>mutate({op:'external-ai-policy',data:{enabled:false}},'외부 AI 처리를 비활성화했어요.'),
+ consultationReanalyze:async({id})=>{editForm('consultations',id);await actions.consultationAnalyze();},
  consultationAnalyze:async()=>{
    const form=$('#editForm',D),context=modalContext;
+   if(!form||context?.type!=='consultations')return;
    const input=consultationInput(form);
    if(!input.summary.trim()||context.analyzing)return;
    if((!input.customer_id&&!input.event_id)||!input.date){
