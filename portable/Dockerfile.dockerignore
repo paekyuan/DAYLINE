@@ -1,0 +1,12 @@
+**
+!package.json
+!lib/
+!lib/*.js
+!drizzle/
+!drizzle/*.sql
+!ui/
+!ui/**
+!portable/
+!portable/server.mjs
+!portable/auth.mjs
+!portable/db.mjs

@@ -1,0 +1,2 @@
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;color:#172946;background:#eef2f7}#map{height:100dvh;min-height:100px}nav{position:fixed;z-index:5;top:12px;right:12px;display:grid;gap:3px}button{width:38px;height:38px;border:1px solid #d7e0eb;border-radius:8px;background:white;color:#172946;font-size:22px;cursor:pointer}#status{position:absolute;left:14px;top:8px;pointer-events:none;background:#fff;padding:8px;border-radius:8px}#status:empty{display:none}
+#map button.selected{outline:3px solid #407cbe;outline-offset:1px}

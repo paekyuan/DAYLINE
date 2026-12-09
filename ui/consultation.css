@@ -1,0 +1,74 @@
+.consultation-page{max-width:960px;margin-inline:auto}
+.consultation-page .pagehead{gap:8px;margin-bottom:14px}
+.consultation-search{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+.consultation-search:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+.consultation-search input{min-width:0;flex:1;min-height:44px;border:0;padding:0;background:transparent;outline:none}
+.consultation-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 20px}
+.consultation-filters .minor{min-height:44px;padding-inline:13px;border-color:transparent;color:var(--muted)}
+.consultation-filters [aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.consultation-day{margin-block:18px}
+.consultation-day h2{margin:0;padding:0 4px 8px;color:var(--muted);font-size:.86rem;font-weight:650;border-bottom:1px solid var(--line)}
+.consultation-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px;width:100%;min-width:0;min-height:44px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);text-align:start;color:var(--ink);background:transparent;cursor:pointer}
+.consultation-row:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+.consultation-row:hover{background:#f6f8fb}
+.consultation-row>.icon{align-self:center;color:var(--muted)}
+.consultation-channel-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#eef2f7}
+.consultation-channel-icon .icon{width:16px;height:16px}
+.consultation-row-copy{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.consultation-row-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;color:var(--muted);font-size:.84rem}
+.consultation-row-meta strong{color:var(--ink);font-size:1rem;font-weight:650}
+.consultation-row-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem;font-weight:550}
+.consultation-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:.91rem;line-height:1.45}
+.consultation-empty{padding:12px 4px}
+.consultation-detail{overflow-wrap:anywhere}
+.consultation-detail header{margin-bottom:20px}
+.consultation-detail h3,.consultation-detail p{margin:0 0 7px}
+.consultation-detail>section{margin-block:16px}
+.consultation-original{white-space:pre-wrap;line-height:1.65}
+dialog:has(.consultation-form,.consultation-detail){width:min(690px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+.consultation-form .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.consultation-form :is(.field,input,select,textarea){min-inline-size:0;max-inline-size:100%}
+.consultation-form .field>input[type=date]{display:block;width:100%}
+.consultation-form input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.consultation-editor .field>:is(input,select),.consultation-editor .formactions button{min-height:44px}
+.consultation-editor textarea[name=summary]{min-height:9rem;max-height:22rem;resize:vertical}
+.consultation-channels{min-inline-size:0;margin:0;padding:0;border:0}
+.consultation-channels legend{padding:0;margin-bottom:6px;font-size:.9rem;font-weight:600}
+.consultation-channels>div{display:flex;flex-wrap:wrap;gap:5px}
+.consultation-channels label{flex:1 1 50px;min-width:0;position:relative;cursor:pointer}
+.consultation-channels input{position:absolute;width:1px;height:1px;opacity:0}
+.consultation-channels label span{display:grid;place-items:center;min-height:44px;padding:5px 3px;text-align:center;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+.consultation-channels input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--panel)}
+.consultation-channels input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+.consultation-analysis>[data-act]{min-height:44px;font-size:.9rem;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;display:inline-flex;align-items:center;gap:7px}
+.consultation-analysis>[aria-busy=true] .icon{animation:consultation-spin 1.1s linear infinite}
+.consultation-analysis>.quiet{margin:6px 0 0}
+.consultation-analysis-status:empty,.consultation-analysis-result:empty{display:none}
+.consultation-analysis-status{font-size:.86rem;color:var(--muted)}
+.consultation-analysis-result{margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.consultation-analysis-result :is(h3,h4){margin:0 0 6px;color:var(--ink)}
+.consultation-analysis-result section{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.consultation-analysis-result :is(ul,p){margin:0;font-size:.9rem}
+.consultation-analysis-result ul{padding-inline-start:1.3rem}
+.consultation-form .consultation-loading{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.9rem}
+.consultation-dots{display:inline-flex;gap:3px;flex-shrink:0}
+.consultation-dots i{width:4px;height:4px;border-radius:50%;background:var(--ink);animation:consultation-pulse 1.2s ease-in-out infinite}
+.consultation-dots i:nth-child(2){animation-delay:.15s}
+.consultation-dots i:nth-child(3){animation-delay:.3s}
+.consultation-skeleton{display:grid;gap:10px;margin-top:14px}
+.consultation-skeleton i{display:block;height:9px;width:88%;border-radius:8px;background:var(--line);animation:consultation-pulse 1.6s ease-in-out infinite alternate}
+.consultation-skeleton i:nth-child(2){width:69%;animation-delay:.12s}
+.consultation-skeleton i:nth-child(3){width:79%;animation-delay:.24s}
+@keyframes consultation-spin{to{transform:rotate(360deg)}}
+@keyframes consultation-pulse{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.consultation-analysis>[aria-busy=true] .icon,.consultation-dots i,.consultation-skeleton i{animation:none}}
+@media(max-width:600px){
+ .consultation-row{gap:8px}
+ .consultation-form .formgrid{grid-template-columns:minmax(0,1fr)}
+ .consultation-form .formactions{flex-wrap:wrap}
+ dialog:has(.consultation-editor,.consultation-detail){width:100%;max-width:none;min-height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+ dialog:has(.consultation-editor,.consultation-detail) .modalhead button,.consultation-detail .formactions button{min-width:44px;min-height:44px}
+ dialog:has(.consultation-editor,.consultation-detail) .modalbody{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ .consultation-editor .formactions>.btn{width:100%}
+ .consultation-page .pagehead .btn{min-height:44px}
+}

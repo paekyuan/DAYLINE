@@ -1,0 +1,44 @@
+dialog:has(.customer-registration){width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);border:1px solid #e1e5ed;border-radius:20px;color:#132342;box-shadow:0 14px 44px #14213f24}
+dialog:has(.customer-registration) .modalhead{padding:22px 26px;border-color:#edf0f5}
+dialog:has(.customer-registration) .modalbody{padding:22px 26px}
+.customer-registration h3{margin:0 0 14px;font-size:1rem}
+.customer-registration section+section{margin-top:24px}
+.customer-registration .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.customer-registration .field,.customer-registration input,.customer-registration textarea{min-width:0;max-width:100%}
+.customer-registration input:not([type=radio],[type=checkbox]),.customer-registration textarea{background:#fff;border:1px solid #dfe4ec;border-radius:9px}
+.registration-gender{border:0;padding:0;margin:0;min-width:0}
+.registration-gender legend{padding:0;font-size:.85rem;font-weight:650;margin-bottom:7px}
+.registration-gender>div{display:flex;gap:12px;flex-wrap:wrap;align-items:center;min-height:38px}
+.registration-gender label{display:inline-flex;align-items:center;gap:5px;font-size:.85rem;white-space:nowrap}
+.registration-gender input{width:16px;height:16px;margin:0;accent-color:#1a3159}
+.registration-gender button{display:none;padding:0;font-size:.75rem}
+.registration-gender:has(:checked) button{display:inline-flex}
+.registration-sections{border:1px solid #e0e5ee;border-radius:14px;overflow:hidden}
+.registration-section+.registration-section{border-top:1px solid #e8ecf3}
+.customer-registration summary{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;color:#182d53}
+.customer-registration summary::-webkit-details-marker{display:none}
+.customer-registration summary:focus-visible{outline:2px solid #3b5789;outline-offset:-3px}
+.registration-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#f0f3fa}
+.customer-registration summary .icon{width:18px;height:18px;color:#243d68}
+.registration-label{display:grid;gap:4px;min-width:0}
+.registration-label small{color:#667287;font-size:.78rem}
+.registration-toggle .icon:last-child,.registration-section[open] .registration-toggle .icon:first-child{display:none}
+.registration-section[open] .registration-toggle .icon:last-child{display:block}
+.registration-fields{padding:0 15px 14px}
+.customer-registration details[open]>.registration-fields{animation:registration-reveal .18s ease-out}
+@keyframes registration-reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.customer-registration details[open]>.registration-fields{animation:none}}
+.registration-ai{margin-top:12px;border:1px solid #e3e8f3;border-radius:13px;background:#f1f4fb}
+.registration-ai .registration-icon{background:#e5ebf8}
+.registration-ai[open] summary>.icon{transform:rotate(90deg)}
+.registration-ai #intakeReview label{display:block;margin:10px 0}
+.registration-ai #intakeReview textarea{display:block;width:100%;margin-top:6px}
+.registration-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:24px}
+.customer-registration .btn{background:#1b3158;color:white}
+@media(max-width:440px){
+ dialog:has(.customer-registration) .modalhead,dialog:has(.customer-registration) .modalbody{padding:16px}
+ .customer-registration .formgrid{gap:11px 9px}
+ .registration-gender>div{gap:6px}
+ .customer-registration summary{gap:9px}
+}
+.customer-policy+.customer-policy{border-top:1px solid #e8ecf3;padding-top:14px}

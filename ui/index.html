@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DAYLINE">
+  <link rel="manifest" href="/manifest-v1.webmanifest">
+  <link rel="icon" href="/brand-v1/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="16x16" href="/brand-v1/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/brand-v1/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/brand-v1/favicon-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/brand-v1/apple-touch-icon.png">
+  <title>DAYLINE Work</title><link rel="stylesheet" href="/style.css?v=intake1"><link rel="stylesheet" href="/platform-switch.css?v=1"><script type="module" src="/work-launch.js?v=4"></script><link rel="stylesheet" href="/customer-registration.css?v=47"><link rel="stylesheet" href="/birthday.css"><link rel="stylesheet" href="/chat.css?v=visit-1"><link rel="stylesheet" href="/radar.css?v=3"><link rel="stylesheet" href="/consultation.css?v=redesign"><link rel="stylesheet" href="/schedule.css?v=natural-work"><link rel="stylesheet" href="/account-profile.css?v=2"><link rel="stylesheet" href="/martin-window.css"><link rel="stylesheet" href="/visits.css?v=1"><link rel="stylesheet" href="/widgets-edit.css?v=widget-refinement-2"><link rel="stylesheet" href="/official-notice-card.css?v=1"><link rel="stylesheet" href="/widget-weather.css"></head>
+<body><a class="skip" href="#main">본문으로 이동</a><div id="layout"><aside id="sidebar"></aside><div id="shade" hidden></div><div class="workspace"><header id="topbar"></header><main id="main" tabindex="-1"><p role="status">업무 공간을 불러오는 중…</p></main></div></div><dialog id="dialog"></dialog><div id="toast" role="status" aria-live="polite"></div><div id="ai-widget" hidden>
+  <section id="ai-panel" aria-labelledby="ai-title" inert>
+    <header class="ai-header ai-window-titlebar" id="ai-titlebar">
+      <button id="ai-history-open" class="ai-icon-button" type="button" aria-label="대화 기록" aria-controls="ai-history" aria-expanded="false" data-icon="menu"></button>
+      <span class="ai-mark ai-window-logo" data-icon="spark" aria-hidden="true"></span>
+      <h2 id="ai-title">Martin</h2>
+      <button id="ai-new" class="ai-icon-button" type="button" aria-label="새 대화" data-icon="compose"></button>
+      <button id="ai-minimize" class="ai-icon-button ai-window-control" type="button" aria-label="MARTIN 창 최소화" title="MARTIN 창 최소화" data-icon="minimize"></button>
+      <button id="ai-maximize" class="ai-icon-button ai-window-control" type="button" aria-label="MARTIN 창 최대화" title="MARTIN 창 최대화" aria-pressed="false" data-icon="maximize"></button>
+      <button id="ai-close" class="ai-icon-button" type="button" aria-label="AI 대화 닫기" data-icon="close"></button>
+    </header>
+    <div id="ai-history-backdrop" hidden>
+      <button type="button" id="ai-history-dismiss" class="ai-icon-button" aria-label="대화 기록 닫기" data-icon="close"></button>
+    </div>
+    <aside id="ai-history" aria-label="대화 기록" inert>
+      <div class="ai-history-head">
+        <span class="ai-mark" data-icon="spark"></span><h3>Martin</h3>
+        <button id="ai-history-close" class="ai-icon-button" type="button" aria-label="대화 기록 접기" data-icon="sidebar"></button>
+      </div>
+      <button id="ai-history-new" type="button"><span data-icon="compose"></span>새 대화</button>
+      <label class="ai-search"><span data-icon="search"></span><input id="ai-search" type="search" aria-label="대화 검색" placeholder="대화 검색"></label>
+      <div id="ai-history-list"></div>
+      <div class="ai-history-footer">
+        <button id="ai-settings" type="button"><span data-icon="settings"></span>설정</button>
+        <button id="ai-archive-filter" type="button" aria-label="보관된 대화" aria-pressed="false" title="보관된 대화" class="ai-icon-button" data-icon="archive"></button>
+      </div>
+    </aside>
+    <div id="ai-scroll">
+      <div id="ai-welcome">
+        <span class="ai-mark ai-hero-mark" data-icon="spark"></span>
+        <h3>오늘은 무엇을 도와드릴까요?</h3>
+        <p>고객 관리부터 일상의 업무까지.</p>
+        <div id="ai-actions" aria-label="추천 질문">
+          <button data-ai="schedule" type="button"><span data-icon="calendar"></span>오늘 일정을 확인해 줘<span data-icon="insert"></span></button>
+          <button data-ai="tasks" type="button"><span data-icon="list"></span>해야 할 일을 정리해 줘<span data-icon="insert"></span></button>
+          <button data-ai="contacts" type="button"><span data-icon="people"></span>이번 주 연락할 고객을 알려줘<span data-icon="insert"></span></button>
+        </div>
+      </div>
+      <div id="ai-messages" role="log" aria-label="대화"></div>
+    </div>
+    <footer class="ai-footer">
+      <p id="ai-status" role="status"></p>
+      <div id="ai-image-tray" hidden>
+        <div id="ai-image-preview"></div>
+        <label class="ai-image-scope">사진의 외부 처리 범위 <select id="ai-image-scope"></select></label>
+        <label class="ai-photo-review"><input id="ai-image-reviewed" type="checkbox"> 승인된 내용만 담았고, 전화번호·개인 주소·주민번호·건강정보·인증정보를 가렸어요.</label>
+      </div>
+      <form id="ai-form">
+        <div class="ai-attachment">
+          <button id="ai-image-add" type="button" aria-label="사진 첨부" aria-controls="ai-image-choices" aria-expanded="false" data-icon="attach"></button>
+          <div id="ai-image-choices" hidden>
+            <button type="button" data-source="camera">카메라 촬영</button>
+            <button type="button" data-source="library">사진 보관함</button>
+            <button type="button" data-source="file">이미지 파일</button>
+          </div>
+          <input id="ai-image-picker" type="file" accept="image/*" multiple hidden>
+        </div>
+        <textarea aria-label="AI에 보낼 메시지" placeholder="Martin에게 물어보세요" aria-description="건강정보, 연락처, 비밀 값은 입력하지 마세요." rows="1" maxlength="1200"></textarea>
+        <button id="ai-send" type="submit" aria-label="메시지 보내기" data-icon="send"></button>
+      </form>
+      <div class="ai-web-controls"><button id="ai-web-search" hidden type="button" aria-pressed="false"><span data-icon="globe"></span>웹 검색<span class="ai-web-cancel" aria-hidden="true">×</span></button></div>
+      <small title="건강정보, 연락처, 비밀 값은 입력하지 마세요.">Martin은 실수할 수 있습니다.<span class="ai-welcome-disclaimer"> 중요한 정보는 확인하세요.</span></small>
+    </footer>
+    <section id="ai-preferences" aria-labelledby="ai-preferences-title" hidden>
+      <header class="ai-header">
+        <button id="ai-preferences-back" class="ai-icon-button" type="button" aria-label="뒤로가기" data-icon="back"></button>
+        <h2 id="ai-preferences-title">설정</h2>
+        <button id="ai-preferences-close" class="ai-icon-button" type="button" aria-label="Martin 닫기" data-icon="close"></button>
+      </header>
+      <div id="ai-preferences-menu" class="ai-preferences-content">
+        <button id="ai-usage-open" type="button"><span data-icon="usage"></span>사용량<span data-icon="chevron"></span></button>
+        <button id="ai-account-open" type="button"><span data-icon="settings"></span>DAYLINE 설정<span data-icon="chevron"></span></button>
+      </div>
+      <div id="ai-usage-view" class="ai-preferences-content" hidden>
+        <p id="ai-usage-status" role="status" hidden></p>
+        <div id="ai-usage-data" hidden>
+          <div class="ai-plan"><span class="ai-mark" data-icon="spark"></span><div><h3 id="ai-plan-name"></h3><p>현재 이용 중인 플랜</p></div></div>
+          <section class="ai-daily" aria-labelledby="ai-daily-title">
+            <h3 id="ai-daily-title">일일 사용 한도</h3>
+            <div class="ai-usage-numbers"><div><strong id="ai-used-percent"></strong> <span>사용함</span></div><span id="ai-remaining-percent"></span></div>
+            <progress id="ai-usage-progress" value="0" max="100" aria-label="오늘의 AI 사용률"></progress>
+            <p id="ai-usage-reset"></p>
+            <p id="ai-usage-warning" role="status" hidden></p>
+          </section>
+          <p class="ai-usage-info">사용량은 질문의 길이, 대화 기록 및 AI가 처리하는 정보의 양에 따라 달라질 수 있습니다.</p>
+          <section id="ai-plus-offer" class="ai-plus-section" hidden>
+            <h3>MARTIN Plus</h3>
+            <strong id="ai-plus-price"></strong>
+            <p>더 많은 가능성, 더 여유로운 하루.</p>
+            <p id="ai-plus-benefit"></p>
+            <button id="ai-plus-upgrade" type="button">Plus로 업그레이드</button>
+            <p id="ai-plus-notice" role="status" hidden>Plus 업그레이드는 출시 예정이에요.</p>
+          </section>
+          <section id="ai-plus-active" class="ai-plus-section" hidden><h3>멤버십 상태</h3><p>MARTIN Plus를 이용 중이에요.</p></section>
+        </div>
+      </div>
+    </section>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="n"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="s"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="e"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="w"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="ne"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="nw"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="se"></span>
+    <span aria-hidden="true" class="ai-window-grip" data-resize="sw"></span>
+    <span aria-hidden="true" class="ai-genie-mark" id="ai-genie-mark"></span>
+    <dialog id="ai-dialog" aria-labelledby="ai-dialog-title"><form method="dialog"><h3 id="ai-dialog-title"></h3><div id="ai-dialog-fields"></div><div class="ai-dialog-actions"><button type="button" id="ai-dialog-cancel">취소</button><button type="submit" value="accept">확인</button></div></form></dialog>
+  </section>
+  <button type="button" id="ai-launch" aria-controls="ai-panel" aria-expanded="false" aria-label="AI 대화 열기" data-icon="spark"></button>
+</div></body></html>

@@ -1,0 +1,19 @@
+# Create portable/runtime.env with setup.mjs.
+PUBLIC_ORIGIN=http://127.0.0.1:8787
+DAYLINE_OWNER_EMAIL=owner@example.com
+# scrypt N=32768 r=8 p=1, serialized as 16-byte hex salt : 32-byte hex derived key.
+DAYLINE_OWNER_HASH=
+# 32 random bytes encoded as 64 hex characters. Keep a separate recovery copy.
+DAYLINE_DATA_KEY=
+# Optional external AI. Only the application server reads these.
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-4.1-mini
+# Local defaults
+PORT=8787
+DAYLINE_BIND=127.0.0.1
+DAYLINE_DB_PATH=portable/data/dayline.sqlite
+
+# Workers AI runtime credentials
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_AI_TOKEN=
+CLOUDFLARE_AI_MODEL=@cf/google/gemma-4-26b-a4b-it

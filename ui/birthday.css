@@ -1,0 +1,8 @@
+.cardtitle:has(.birthday-badge){min-width:0;flex-wrap:wrap}
+.birthday-badge{
+  display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+  padding:2px 0;border:0;background:transparent;color:#243d68;
+  font-size:.75rem;font-weight:600;line-height:1.25;text-align:left;overflow-wrap:anywhere;
+}
+.birthday-badge>.icon{width:15px;height:15px;flex:none}
+.birthday-badge:hover{text-decoration:underline}
