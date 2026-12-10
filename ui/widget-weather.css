@@ -1,6 +1,6 @@
 .widget-weather-region {
   margin-inline-start: auto;
-  color: var(--sub, #52617a);
+  color: var(--sub, var(--dlt-accent-93));
   font-size: .8rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -22,7 +22,7 @@
 .widget-weather-credit {
   width: 100%;
   margin: .32rem 0 0;
-  color: var(--sub, #52617a);
+  color: var(--sub, var(--dlt-accent-93));
   font-size: .7rem;
   line-height: 1.5;
 }
@@ -37,7 +37,7 @@
   width: 1em;
   height: .8em;
   font-size: clamp(2.5rem, 32cqi, 4.7rem);
-  color: #8299b4;
+  color: var(--dlt-accent-94);
 }
 .widget-weather-sky {
   display: none;
@@ -46,7 +46,7 @@
   width: .42em;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #f4ca72;
+  background: var(--dlt-category-11);
 }
 [data-condition="partly"] > .widget-weather-sky,
 [data-condition="clear"] > .widget-weather-sky {
@@ -58,7 +58,7 @@
 }
 [data-night] > .widget-weather-sky {
   background: transparent;
-  box-shadow: inset .11em -.08em #7493bd;
+  box-shadow: inset .11em -.08em var(--dlt-category-12);
 }
 .widget-weather-cloud {
   position: absolute;
@@ -67,7 +67,7 @@
   height: .26em;
   inset: .35em auto auto .17em;
   border-radius: .18em;
-  background: #adc1d8;
+  background: var(--dlt-category-13);
 }
 .widget-weather-cloud::before,
 .widget-weather-cloud::after {
@@ -94,7 +94,7 @@
 }
 [data-condition="thunder"] > .widget-weather-cloud,
 [data-condition="rain"] > .widget-weather-cloud {
-  background: #899fbc;
+  background: var(--dlt-category-14);
 }
 .widget-weather-detail {
   position: absolute;
@@ -106,7 +106,7 @@
 [data-condition="sleet"] > .widget-weather-detail {
   width: .045em;
   height: .12em;
-  color: #5483b3;
+  color: var(--dlt-category-15);
   background: currentColor;
   box-shadow: .15em .05em currentColor, .30em 0 currentColor;
   transform: skewX(-19deg);
@@ -126,6 +126,6 @@
   inset: .51em auto auto .43em;
   width: .22em;
   height: .28em;
-  background: #e6a946;
+  background: var(--dlt-category-16);
   clip-path: polygon(36% 0, 96% 0, 62% 43%, 100% 43%, 18% 100%, 35% 57%, 0 57%);
 }

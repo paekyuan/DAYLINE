@@ -1,3 +1,4 @@
+import {setThemeAccount} from './theme-settings.js';
 import {designUI} from './design-system.js';
 import {consultationChannels,consultationGroups,consultationViews,growConsultationText} from './consultation-view.js';
 import {parseCustomerCSV,serializeCustomerCSV} from './customer-csv.js';
@@ -566,7 +567,7 @@ function externalAiPanel(){
    '</div><div class="formactions">'+act('disableExternalAI','비활성화','minor',policy?.enabled===false?'disabled':'')+
    '<button class="btn">'+(current?'승인 범위 갱신':'일괄 활성화')+'</button></div></form>');
 }
-function settings(){const s=state.settings;return head('설정','업무 공간과 백업을 관리하세요.')+'<div class="settingsbox">' +accountPanel()+(isGuest()?panel('assistant','MARTIN',act('testAI','AI 연결 설정','minor')):aiConnectionPanel()+externalAiPanel())+panel('settings','업무 환경','<form id="settingsForm"><div class="formgrid">'+field('대시보드 표시 방식','<select name="dashboard_mode"><option value="widgets">위젯형 대시보드</option><option value="overview" '+(s.dashboard_mode==='overview'?'selected':'')+'>기본 업무 현황형 대시보드</option></select>')+field('업종',input('industry',s.industry))+(aiEnabled?tick('ai_consent','상담 주제와 진행 상태를 Cloudflare AI에 제공해 초안 작성',s.ai_consent):'')+'</div><p class="footnote">'+(account?.id?'현재 이 계정으로 동기화하고 있어요.':'로그인 전 기록은 이 브라우저에 저장돼요.')+'</p><div class="formactions"><button class="btn">설정 저장</button></div></form>')+panel('book','데이터 가져오기·내보내기','<p class="small">JSON은 전체 업무 공간을, CSV는 고객 목록을 저장해요. 백업 파일에는 고객 개인정보가 포함될 수 있어요.</p><div class="inlineactions">'+act('jsonOut','JSON 내보내기')+act('csvOut','고객 CSV 내보내기')+act('importFile','파일 가져오기')+'</div><input id="importFile" type="file" accept=".json,.csv" hidden>')+'</div>'}
+function settings(){const s=state.settings;return head('설정','업무 공간과 백업을 관리하세요.')+'<div class="settingsbox">' +panel('settings','화면 스타일','<dayline-theme-settings></dayline-theme-settings>')+accountPanel()+(isGuest()?panel('assistant','MARTIN',act('testAI','AI 연결 설정','minor')):aiConnectionPanel()+externalAiPanel())+panel('settings','업무 환경','<form id="settingsForm"><div class="formgrid">'+field('대시보드 표시 방식','<select name="dashboard_mode"><option value="widgets">위젯형 대시보드</option><option value="overview" '+(s.dashboard_mode==='overview'?'selected':'')+'>기본 업무 현황형 대시보드</option></select>')+field('업종',input('industry',s.industry))+(aiEnabled?tick('ai_consent','상담 주제와 진행 상태를 Cloudflare AI에 제공해 초안 작성',s.ai_consent):'')+'</div><p class="footnote">'+(account?.id?'현재 이 계정으로 동기화하고 있어요.':'로그인 전 기록은 이 브라우저에 저장돼요.')+'</p><div class="formactions"><button class="btn">설정 저장</button></div></form>')+panel('book','데이터 가져오기·내보내기','<p class="small">JSON은 전체 업무 공간을, CSV는 고객 목록을 저장해요. 백업 파일에는 고객 개인정보가 포함될 수 있어요.</p><div class="inlineactions">'+act('jsonOut','JSON 내보내기')+act('csvOut','고객 CSV 내보내기')+act('importFile','파일 가져오기')+'</div><input id="importFile" type="file" accept=".json,.csv" hidden>')+'</div>'}
 let requestScrollDate;
 let timelineDate, timelineScrollTop;
 let scheduleMode='stack';
@@ -1115,7 +1116,7 @@ for(const type of ['input','change'])$('#main').addEventListener(type,event=>{
   if(event.target.form)event.target.form.dataset.platformDirty='';
 });
 window.addEventListener('hashchange',()=>{const nextPage=readRoute(),openMartin=nextPage==='assistant'&&page!==nextPage;if(nextPage!==page)welcomeHeadline='';page=nextPage;rememberWork?.('/work#'+page,false);if(D.open)D.close();document.body.classList.remove('menu');window.scrollTo(0,0);render();if(openMartin)$('#ai-launch')?.click()});
-async function boot(){page=readRoute();side();try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)throw Error('계정을 확인할 수 없어요.');account=await response.json();if(isGuest()){
+async function boot(){page=readRoute();side();try{const response=await fetch('/api/session',{cache:'no-store'});if(!response.ok)throw Error('계정을 확인할 수 없어요.');account=await response.json();setThemeAccount(account.id);if(isGuest()){
  if(['chat-qa','radar-qa','consultation-qa'].some(key=>new URLSearchParams(location.search).has(key))){
    location.replace('/work');return;
  }

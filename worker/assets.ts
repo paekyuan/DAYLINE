@@ -4,7 +4,7 @@ const avatarAssets=import.meta.glob('../ui/avatars/*.webp',{query:'?inline',impo
 const brandAssets=import.meta.glob('../ui/brand-v1/*.{png,ico}',{query:'?inline',import:'default',eager:true});
 const mime:Record<string,string>={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',json:'application/json',webmanifest:'application/manifest+json'};
 
-export function serveAsset(request: Request, entryAsset: string | null, studyEntry: boolean, studyEnabled: boolean) {
+export function serveAsset(request: Request, entryAsset: string | null, studyEntry: boolean, studyEnabled: boolean, themeAttribute = '') {
   const name=entryAsset ?? new URL(request.url).pathname.slice(1);
   const brandName=name==='favicon.ico'?'brand-v1/favicon.ico':name;
   const icon=brandAssets['../ui/'+brandName];
@@ -26,10 +26,11 @@ export function serveAsset(request: Request, entryAsset: string | null, studyEnt
     :files['../ui/'+name];
   if(typeof asset!=='string'||!['GET','HEAD'].includes(request.method))return new Response(null,{status:404});
   const html=studyEntry?asset.replace('<title>DAYLINE Work</title>','<title>DAYLINE Study</title>')
-    .replace('/work-launch.js?v=2','/study-entry.js?v=service-flags')
+    .replace(/\/work-launch\.js\?v=[^"]+/,'/study-entry.js?v=adaptive-theme')
     .replace('</head>','<link rel="stylesheet" href="/study-refinement.css?v=reliability-1"></head>'):name==='index.html'?
     asset.replace('<html lang="ko">','<html lang="ko" data-dayline-platform'+(studyEnabled?' data-study-enabled':'')+'>').replace('/work-launch.js?v=2','/work-launch.js?v=service-flags'):asset;
-  return new Response(request.method==='HEAD'?null:html,{headers:{
+  const document = themeAttribute ? html.replace('<html lang="ko"','<html lang="ko"'+themeAttribute) : html;
+  return new Response(request.method==='HEAD'?null:document,{headers:{
     'Content-Type':(mime[name.split('.').pop()!]||'text/plain')+'; charset=utf-8',
     'Cache-Control':name.endsWith('.html')?'private, no-store':'public, max-age=0, must-revalidate',
     'Referrer-Policy':name==='martin-map-frame.html'?'origin':'no-referrer','X-Content-Type-Options':'nosniff',

@@ -8,11 +8,11 @@
 #ai-widget.ai-floating #ai-panel {
   top:var(--ai-window-y);left:var(--ai-window-x);right:auto;bottom:auto;
   width:var(--ai-window-width);height:var(--ai-window-height);padding:0;
-  border:1px solid #dce2ea;border-radius:16px;box-shadow:0 12px 46px #172b4729;
+  border:1px solid var(--dlt-border-11);border-radius:16px;box-shadow:0 12px 46px var(--dlt-shadow-5);
   transform:none;transition:none;isolation:isolate;--ai-gutter:clamp(14px,4%,24px)
 }
 .ai-floating .ai-window-titlebar {
-  cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid #eaedf2;
+  cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--dlt-border-12);
   padding:8px 10px;gap:4px;min-width:0
 }
 .ai-floating .ai-window-titlebar h2 {font-size:1rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -21,7 +21,7 @@
 #ai-widget.ai-floating .ai-window-control {display:grid!important}
 .ai-floating .ai-window-titlebar .ai-icon-button {width:31px;height:32px}
 #ai-widget.ai-floating .ai-window-titlebar .ai-icon-button svg {width:17px;height:17px}
-.ai-floating .ai-window-titlebar .ai-icon-button[data-icon=close]:hover {background:#f9e8e7;color:#a23131}
+.ai-floating .ai-window-titlebar .ai-icon-button[data-icon=close]:hover {background:var(--dlt-danger-tint-1);color:var(--dlt-danger-2)}
 .ai-floating #ai-panel.ai-maximized .ai-window-titlebar {cursor:default}
 .ai-floating #ai-panel.ai-window-dragging .ai-window-titlebar {cursor:grabbing}
 .ai-floating #ai-panel.ai-window-dragging {user-select:none}
@@ -50,11 +50,11 @@
 }
 #ai-widget.ai-floating .ai-genie .ai-genie-mark {
   display:grid!important;place-items:center;position:absolute;inset:0;z-index:10;
-  pointer-events:none;color:white;opacity:var(--ai-genie-glyph,0)
+  pointer-events:none;color:var(--dlt-primary-foreground);opacity:var(--ai-genie-glyph,0)
 }
 #ai-widget .ai-genie-mark svg {width:34px;height:34px;stroke-width:1.45;transform:var(--ai-genie-inverse)}
 #ai-widget.ai-floating #ai-dialog[open] {
   position:absolute;z-index:8;inset:50% auto auto 50%;margin:0;transform:translate(-50%,-50%);
   width:min(calc(100% - 30px),390px);max-height:calc(100% - 22px);
-  border:1px solid #e2e6ec;box-shadow:0 13px 38px #19284433
+  border:1px solid var(--dlt-border-13);box-shadow:0 13px 38px var(--dlt-shadow-6)
 }

@@ -1,14 +1,14 @@
-.official-notice-card{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 4px;background:#fff;color:#223348;text-align:left;border:0;border-top:1px solid #edf0f3;overflow-wrap:anywhere;font:inherit}
+.official-notice-card{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px 4px;background:var(--dlt-surface);color:var(--dlt-ink-11);text-align:left;border:0;border-top:1px solid var(--dlt-border-14);overflow-wrap:anywhere;font:inherit}
 button.official-notice-card{cursor:pointer}
-button.official-notice-card:hover{background:#f5f7fb}
-.official-notice-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;color:#284566;background:#edf2f8}
+button.official-notice-card:hover{background:var(--dlt-surface-5)}
+.official-notice-icon{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:8px;color:var(--dlt-accent-20);background:var(--dlt-tint-14)}
 .official-notice-icon svg{width:17px;height:17px}
 .official-notice-copy{display:grid;gap:5px;flex:1;min-width:0}
 .official-notice-copy strong{font-size:.92rem;line-height:1.4}
-.official-notice-meta{font-size:.75rem;color:#52647a;display:flex;flex-wrap:wrap;gap:3px 8px}
-.official-notice-body,.official-notice-detail{white-space:pre-wrap;color:#40516a;font-size:.875rem;line-height:1.5}
+.official-notice-meta{font-size:.75rem;color:var(--dlt-accent-21);display:flex;flex-wrap:wrap;gap:3px 8px}
+.official-notice-body,.official-notice-detail{white-space:pre-wrap;color:var(--dlt-accent-22);font-size:.875rem;line-height:1.5}
 .official-notice-card:not(.is-expanded) .official-notice-body{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.official-notice-card.is-unread strong,.official-notice-unread{color:#234f85}
+.official-notice-card.is-unread strong,.official-notice-unread{color:var(--dlt-accent-23)}
 .official-notice-unread{font-size:.75rem}
 .official-notice-detail{margin:4px 0 0}
-.official-notice-copy a{font-size:.875rem;color:#234f85;justify-self:start}
+.official-notice-copy a{font-size:.875rem;color:var(--dlt-accent-23);justify-self:start}

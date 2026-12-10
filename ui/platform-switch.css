@@ -1,19 +1,19 @@
-.platform-switch{position:relative;flex:none;color:#172126}
+.platform-switch{position:relative;flex:none;color:var(--dlt-ink-13)}
 .platform-switch-trigger{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;list-style:none;white-space:nowrap}
 .platform-switch-trigger::-webkit-details-marker{display:none}
 .platform-switch-trigger::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg) translateY(-2px);opacity:.65}
 .platform-logotype{font:bold 28px Georgia,serif;letter-spacing:-1px}
-.platform-service-name{font-size:.81rem;font-weight:650;color:#566373}
-.platform-menu{display:grid;gap:4px;position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:min(295px,calc(100vw - 64px));padding:8px;border:1px solid #e1e8e6;border-radius:14px;background:white;box-shadow:0 12px 40px #192c3c24;text-align:left}
+.platform-service-name{font-size:.81rem;font-weight:650;color:var(--dlt-accent-25)}
+.platform-menu{display:grid;gap:4px;position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:min(295px,calc(100vw - 64px));padding:8px;border:1px solid var(--dlt-border-16);border-radius:14px;background:var(--dlt-surface);box-shadow:0 12px 40px var(--dlt-shadow-7);text-align:left}
 .platform-switch:not([open]) .platform-menu{display:none}
-.platform-service-item,.platform-account-link{display:grid;gap:5px;padding:10px;border-radius:9px;color:#172126;text-decoration:none;line-height:1.35}
-.platform-service-item[aria-current]{background:#eef3f2}
+.platform-service-item,.platform-account-link{display:grid;gap:5px;padding:10px;border-radius:9px;color:var(--dlt-ink-13);text-decoration:none;line-height:1.35}
+.platform-service-item[aria-current]{background:var(--dlt-tint-15)}
 .platform-service-item strong{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.94rem}
-.platform-service-item small{color:#365c52;font-size:.75rem;font-weight:600}
-.platform-service-item span{color:#52615c;font-size:.82rem}
-.platform-menu a:hover,.platform-menu a:focus-visible{background:#edf3f2}
+.platform-service-item small{color:var(--dlt-success-1);font-size:.75rem;font-weight:600}
+.platform-service-item span{color:var(--dlt-success-2);font-size:.82rem}
+.platform-menu a:hover,.platform-menu a:focus-visible{background:var(--dlt-tint-16)}
 .platform-account-link{font-size:.88rem;font-weight:600}
-.platform-switch-trigger:focus-visible{outline:2px solid #317763;outline-offset:3px;border-radius:4px}
+.platform-switch-trigger:focus-visible{outline:2px solid var(--dlt-focus-6);outline-offset:3px;border-radius:4px}
 @media(max-width:820px){.platform-logotype{font-size:22px}.platform-switch-trigger{gap:5px}}
 @media(max-width:380px){#work-switcher .platform-logotype{font-size:18px}#work-switcher .platform-service-name{font-size:.75rem}}
 @media(prefers-reduced-motion:no-preference){

@@ -7,6 +7,7 @@ import {authorizeConsole,consoleApi,registerConsoleAccount} from '../lib/console
 import {radarApi} from '../lib/radar-api.js';
 import {handleApi} from '../lib/api.js';
 import {accountApi} from '../lib/platform.js';
+import {accountThemeApi,accountThemeAttribute} from '../lib/account-theme.js';
 import {studyApi} from '../lib/study.js';
 import {serviceRoute} from '../ui/platform-services.js';
 import {meteredFetch} from '../lib/ai-usage.js';
@@ -38,6 +39,7 @@ const worker = {
     const platformPage=['/','/work','/index.html','/account','/account/choose'].includes(path);
     const enabled=(studyPage||studyApiPath||platformPage||path==='/api/account/platform'||(path==='/api/notifications'&&request.headers.get('x-dayline-service')==='study'))&&await studyEnabled(env.DB);
     if(!enabled&&(studyPage||path==='/account/choose'))return new Response(null,{status:302,headers:{Location:'/work','Cache-Control':'private, no-store'}});
+    if(path==='/api/account/theme')return accountThemeApi(request,env,owner);
     if(path==='/api/account/platform')return accountApi(request,env,owner,enabled);
     if(studyApiPath)return enabled?studyApi(request,env,owner):json({error:'DAYLINE Study 운영이 일시 중단되었어요.'},503);
     if(!enabled&&path==='/api/notifications'&&request.headers.get('x-dayline-service')==='study')return json({error:'DAYLINE Study 운영이 일시 중단되었어요.'},503);
@@ -70,7 +72,8 @@ const worker = {
     }
     if(['study.html','platform-account.html'].includes(url.pathname.slice(1)))return new Response(null,{status:404});
     const entryAsset=workEntry||studyEntry?'index.html':accountEntry?'platform-account.html':null;
-    return serveAsset(request,entryAsset,studyEntry,enabled);
+    const theme = entry ? await accountThemeAttribute(env.DB,owner) : '';
+    return serveAsset(request,entryAsset,studyEntry,enabled,theme);
   }
 };
 

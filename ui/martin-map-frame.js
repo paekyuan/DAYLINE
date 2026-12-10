@@ -1,3 +1,17 @@
+// The provider renders its own basemap. Match the surrounding DAYLINE controls.
+if (parent !== window) {
+  try {
+    const parentRoot = parent.document.documentElement;
+    const syncTheme = () => {
+      document.documentElement.dataset.theme = parentRoot.dataset.theme || 'light';
+    };
+    syncTheme();
+    new MutationObserver(syncTheme).observe(parentRoot, {attributes:true, attributeFilter:['data-theme']});
+  } catch {
+    // Standalone frames use the browser's color scheme.
+  }
+}
+
 const origin=new URL(location.href).origin;
 const box=document.querySelector('#map'),status=document.querySelector('#status');
 let map,overlays=[],places=[],pinInfo,stage='frame',timeout,firstTiles=false;
@@ -62,10 +76,10 @@ function draw(payload){
     const place=places[index];
     content.textContent=place.current?'':place.status==='done'?'✓':place.number??index+1;
     content.setAttribute('aria-label',places[index].title);
-    content.style.cssText='width:32px;height:32px;border:2px solid white;border-radius:50%;background:#1b355a;color:white;font-size:14px;font-weight:700;box-shadow:0 1px 5px #0006';
-    if(place.current)content.style.cssText+=';width:17px;height:17px;background:#2077d5;cursor:default';
-    else if(place.status==='done')content.style.background='#397257';
-    else if(place.status==='cancelled')content.style.background='#687586';
+    content.style.cssText='width:32px;height:32px;border:2px solid var(--dlt-on-strong);border-radius:50%;background:var(--dlt-map-marker);color:var(--dlt-on-strong);font-size:14px;font-weight:700;box-shadow:0 1px 5px var(--dlt-shadow)';
+    if(place.current)content.style.cssText+=';width:17px;height:17px;background:var(--dlt-map-position);cursor:default';
+    else if(place.status==='done')content.style.background='var(--dlt-map-completed)';
+    else if(place.status==='cancelled')content.style.background='var(--dlt-map-cancelled)';
     content.addEventListener('click',()=>{highlight(index,false);tell('martin-map-pin',index);});
     return new kakao.maps.CustomOverlay({position,content,map,clickable:true,xAnchor:.5,yAnchor:.5});
   });
@@ -74,7 +88,7 @@ function draw(payload){
     const line=points.map(p=>new kakao.maps.LatLng(p.y,p.x));
     if(!line.length)continue;
     line.forEach(p=>bounds.extend(p));
-    new kakao.maps.Polyline({map,path:line,strokeWeight:5,strokeColor:'#275b9d',strokeOpacity:.85});
+    new kakao.maps.Polyline({map,path:line,strokeWeight:5,strokeColor:getComputedStyle(document.documentElement).getPropertyValue('--dlt-map-route').trim(),strokeOpacity:.85});
   }
   if(positions.length>1||paths.some(points=>points.length))map.setBounds(bounds,35,35,35,35);
   document.querySelector('#plus').onclick=()=>map.setLevel(Math.max(1,map.getLevel()-1));
