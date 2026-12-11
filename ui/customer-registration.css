@@ -7,7 +7,7 @@
 .registration-section+.registration-section{border-top:1px solid var(--ds-line)}
 .registration-section>summary{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr) 18px;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;color:var(--ds-primary)}
 .registration-section>summary::-webkit-details-marker{display:none}
-.registration-section>summary:focus-visible{outline:2px solid #3b5789;outline-offset:-3px}
+.registration-section>summary:focus-visible{outline:2px solid var(--dlt-focus-4);outline-offset:-3px}
 .registration-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--ds-surface)}
 .registration-section>summary .icon{width:18px;height:18px;color:var(--ds-primary)}
 .registration-label{display:grid;gap:4px;min-width:0}

@@ -1,50 +1,50 @@
 #main:has(>.schedule-workspace){max-width:1080px}
-.schedule-workspace{min-width:0;color:#18283e}
+.schedule-workspace{min-width:0;color:var(--dlt-ink-16)}
 .schedule-workspace .pagehead{align-items:center;gap:12px}
-.schedule-workspace .pagehead .btn{background:#172e50;color:#fff;border-color:#172e50;border-radius:24px;white-space:nowrap}
-.schedule-month{background:#fff;border:1px solid #e1e5ea;border-radius:20px;padding:clamp(12px,3vw,25px)}
+.schedule-workspace .pagehead .btn{background:var(--dlt-fill-7);color:var(--dlt-primary-foreground);border-color:var(--dlt-subtle-border-3);border-radius:24px;white-space:nowrap}
+.schedule-month{background:var(--dlt-surface);border:1px solid var(--dlt-border-18);border-radius:20px;padding:clamp(12px,3vw,25px)}
 .schedule-month header,.schedule-section header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .schedule-month header>div{display:flex;align-items:center;gap:4px}
 .schedule-month h2,.schedule-section h2{margin:0;font-size:clamp(1.2rem,2.5vw,1.6rem)}
-.schedule-month h2 small,.schedule-section header>span{font-size:.9rem;color:#5c6877;font-weight:400}
+.schedule-month h2 small,.schedule-section header>span{font-size:.9rem;color:var(--dlt-accent-35);font-weight:400}
 .schedule-month .calendar{margin:13px 0 0;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
 .schedule-month .weekday{text-align:center;padding:6px 0}
 .schedule-month .calday{border:0;background:transparent;border-radius:11px;min-width:0;padding:4px;min-height:clamp(40px,6.5vw,60px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:inherit}
-.schedule-month .calday:hover{background:#edf1f6}
-.schedule-month .calday.today{box-shadow:inset 0 0 0 1px #bcc8d8}
-.schedule-month .calday.selected{background:#192f50;color:#fff}
+.schedule-month .calday:hover{background:var(--dlt-tint-4)}
+.schedule-month .calday.today{box-shadow:inset 0 0 0 1px var(--dlt-divider-3)}
+.schedule-month .calday.selected{background:var(--dlt-fill-8);color:var(--dlt-primary-foreground)}
 .schedule-markers{min-height:6px;display:flex;align-items:center;gap:5px}
-.schedule-dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:#24486e}
-.schedule-dot.due{background:#c08a49}
-.selected .schedule-dot:not(.due){background:#fff}
-.schedule-legend{margin:15px 0 0;display:flex;justify-content:center;gap:18px;color:#53606f;font-size:.84rem}
+.schedule-dot{display:inline-block;flex:none;width:6px;height:6px;border-radius:50%;background:var(--dlt-fill-9)}
+.schedule-dot.due{background:var(--dlt-warning-6)}
+.selected .schedule-dot:not(.due){background:var(--dlt-surface)}
+.schedule-legend{margin:15px 0 0;display:flex;justify-content:center;gap:18px;color:var(--dlt-accent-36);font-size:.84rem}
 .schedule-legend span{display:inline-flex;gap:6px;align-items:center}
 .schedule-section{margin-top:24px;padding:0 0 10px;scroll-margin-top:16px}
-.schedule-section+.schedule-section{border-top:1px solid #dfe4ea;padding-top:22px}
+.schedule-section+.schedule-section{border-top:1px solid var(--dlt-border-19);padding-top:22px}
 .schedule-section .schedule-switch,.schedule-filters{margin:12px 0}
-.schedule-section .schedule-switch{background:#eaedf2}
+.schedule-section .schedule-switch{background:var(--dlt-tint-18)}
 .schedule-event{display:grid;grid-template-columns:clamp(48px,10vw,78px) minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
 .schedule-hours,.schedule-event-body{display:flex;flex-direction:column;gap:4px}
 .schedule-hours{font-variant-numeric:tabular-nums}
 .schedule-hours>time:first-child,.schedule-hours strong{font-weight:700}
-.schedule-hours>time+time,.schedule-event-body small{color:#596675;font-size:.85rem}
-.schedule-event-body{align-items:flex-start;min-width:0;padding:13px;border-radius:12px;background:#edf1f7;overflow-wrap:anywhere}
+.schedule-hours>time+time,.schedule-event-body small{color:var(--dlt-accent-37);font-size:.85rem}
+.schedule-event-body{align-items:flex-start;min-width:0;padding:13px;border-radius:12px;background:var(--dlt-tint-19);overflow-wrap:anywhere}
 .schedule-filters{display:flex;flex-wrap:wrap;gap:4px}
-.schedule-filter{border:0;border-radius:22px;background:transparent;color:#596675;padding:7px 14px;min-height:40px}
-.schedule-filter[aria-pressed=true]{background:#e8ecf2;color:#172e50;font-weight:700}
+.schedule-filter{border:0;border-radius:22px;background:transparent;color:var(--dlt-accent-37);padding:7px 14px;min-height:40px}
+.schedule-filter[aria-pressed=true]{background:var(--dlt-tint-20);color:var(--dlt-ink-17);font-weight:700}
 .schedule-task-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .schedule-task .itemtext{min-width:0;overflow-wrap:anywhere}
 @media(max-width:420px){.schedule-month header>div{gap:0}.schedule-month .calendar{gap:2px}.schedule-task{gap:8px}.schedule-task-tags{max-width:95px}}
 .work-entry-form textarea {resize:vertical;min-width:0;max-width:100%;line-height:1.65;}
 .work-entry-form .work-loading:empty,.work-entry-form .work-analysis-editor:empty {display:none;}
-.work-analysis-editor {display:grid;gap:12px;margin-top:12px;padding:16px;background:#f3f5f9;border-radius:13px;}
-.work-analysis-editor h3 {display:flex;align-items:center;gap:8px;color:#1e3554;font-size:1rem;}
+.work-analysis-editor {display:grid;gap:12px;margin-top:12px;padding:16px;background:var(--dlt-panel-5);border-radius:13px;}
+.work-analysis-editor h3 {display:flex;align-items:center;gap:8px;color:var(--dlt-ink-18);font-size:1rem;}
 .work-analysis-editor h3 svg {width:18px;height:18px;}
-.work-legacy-options {color:#47576b;font-size:.875rem;}
+.work-legacy-options {color:var(--dlt-accent-38);font-size:.875rem;}
 .work-legacy-options .formgrid {margin-top:10px;}
 .work-detail {display:grid;gap:9px;margin:20px 0 14px;line-height:1.65;overflow-wrap:anywhere;}
 .work-detail h3:not(:first-child) {margin:10px 0 0;}
 .work-detail ul {padding-inline-start:20px;margin:0;}
-.work-source {margin:14px 0;color:#46546b;}
+.work-source {margin:14px 0;color:var(--dlt-accent-39);}
 .work-source summary,.work-legacy-options summary {cursor:pointer;min-height:34px;}
-.work-source p {color:#243447;}
+.work-source p {color:var(--dlt-ink-19);}

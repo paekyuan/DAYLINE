@@ -1,3 +1,4 @@
+import {accountThemeApi,accountThemeAttribute} from '../lib/account-theme.js';
 import {portableWorkRoutes} from '../lib/work-routes.js';
 import {officialInbox} from '../lib/official-notices.js';
 import { createServer } from 'node:http';
@@ -11,8 +12,8 @@ const defaultUi = fileURLToPath(new URL('../ui/', import.meta.url));
 const mime = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.ico':'image/x-icon', '.woff2':'font/woff2' };
 const localHosts = new Set(['localhost','127.0.0.1','[::1]']);
 const bodyLimit = 4 * 1024 * 1024;
-function page(form, heading, message = '') {
-  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DAYLINE · ' + heading + '</title><style>*{box-sizing:border-box}body{background:#eff4f1;color:#193734;margin:0;min-height:100svh;display:grid;place-items:center;font:16px system-ui,sans-serif}main{width:min(92vw,420px);background:#fff;border:1px solid #d4dfd9;border-radius:20px;padding:38px;box-shadow:0 10px 55px #1d504c10}small{font-size:15px;font-weight:800;letter-spacing:.14em;color:#29716a}h1{font-size:27px;margin:30px 0 24px}label{display:block;font-weight:650;font-size:15px;margin-top:16px}input,button{font:inherit;border-radius:9px;width:100%;padding:12px;margin-top:6px}input{border:1px solid #adbcb5}button{background:#21675e;color:white;border:none;margin-top:24px;cursor:pointer}p{line-height:1.55;color:#9b322f}a{color:#21675e}</style></head><body><main><small>DAYLINE</small><h1>' + heading + '</h1>' + (message ? '<p role="alert">' + message + '</p>' : '') + form + '</main></body></html>';
+function page(form, heading, message = '', theme = '') {
+  return '<!doctype html><html lang="ko"' + theme + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFFFFF"><title>DAYLINE · ' + heading + '</title><script src="/theme-bootstrap.js"></script><link rel="stylesheet" href="/theme.css"><style>*{box-sizing:border-box}body{background:var(--dlt-portable-canvas);color:var(--dlt-portable-ink);margin:0;min-height:100svh;display:grid;place-items:center;font:16px system-ui,sans-serif}main{width:min(92vw,420px);background:var(--dlt-surface);border:1px solid var(--dlt-portable-border);border-radius:20px;padding:38px;box-shadow:0 10px 55px var(--dlt-portable-shadow)}small{font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--dlt-portable-wordmark)}h1{font-size:27px;margin:30px 0 24px}label{display:block;font-weight:650;font-size:15px;margin-top:16px}input,button{font:inherit;border-radius:9px;width:100%;padding:12px;margin-top:6px}input{border:1px solid var(--dlt-portable-input-border)}button{background:var(--dlt-portable-accent);color:var(--dlt-primary-foreground);border:none;margin-top:24px;cursor:pointer}p{line-height:1.55;color:var(--dlt-portable-error)}a{color:var(--dlt-portable-accent)}</style></head><body><main><small>DAYLINE</small><h1>' + heading + '</h1>' + (message ? '<p role="alert">' + message + '</p>' : '') + form + '</main></body></html>';
 }
 const loginForm = '<form method="post" action="/login"><label>이메일<input type="email" name="email" maxlength="254" autocomplete="username" required autofocus></label><label>비밀번호<input type="password" name="password" maxlength="512" autocomplete="current-password" required></label><button>로그인</button></form>';
 const logoutForm = '<form method="post" action="/logout"><button>로그아웃</button></form><p><a href="/">업무로 돌아가기</a></p>';
@@ -88,17 +89,30 @@ export function makeServer({ origin, email, hash, env, api, uiDirectory = defaul
         if (result.status === 429) res.setHeader('Retry-After','600');
         return end(result.status,page(loginForm,'업무 공간 로그인',result.status === 429 ? '로그인 시도가 많습니다. 10분 후 다시 시도하세요.' : '이메일과 비밀번호를 확인하세요.'),html);
       }
+      if (['/theme.css','/theme-bootstrap.js'].includes(url.pathname) && method!=='POST') {
+        const asset = assets.get(url.pathname);
+        return asset ? end(200, asset.data, asset.type) : end(404);
+      }
       if (!signedIn) {
         if (url.pathname.startsWith('/api/')) return end(401,JSON.stringify({error:'로그인이 필요합니다.'}),'application/json; charset=utf-8');
         return redirect('/login');
       }
       if (url.pathname === '/logout' || url.pathname === '/signout-with-chatgpt') {
         if (method === 'POST') { res.setHeader('Set-Cookie',auth.logout(req.headers.cookie)); return redirect('/login'); }
-        return end(200,page(logoutForm,'로그아웃할까요?'),html);
+        return end(200,page(logoutForm,'로그아웃할까요?','',await accountThemeAttribute(env.DB,'portable-owner')),html);
       }
       // The scheduler is private process code. Do not forward operator or service endpoints.
       if (url.pathname === '/api/session' && method === 'GET') {
         return end(200,JSON.stringify({id:'portable-owner',email}),'application/json; charset=utf-8');
+      }
+      if (url.pathname === '/api/account/theme') {
+        const headers = new Headers();
+        for (const key of ['origin','content-type','x-dayline-account']) {
+          if (req.headers[key]) headers.set(key,req.headers[key]);
+        }
+        const body = method==='POST' ? await readBody(req,256) : undefined;
+        const response = await accountThemeApi(new Request(url,{method,headers,body}),env,'portable-owner');
+        return end(response.status,Buffer.from(await response.arrayBuffer()),'application/json; charset=utf-8');
       }
       if (url.pathname === '/api/notifications' && method !== 'HEAD') {
         const headers = new Headers();
@@ -122,6 +136,10 @@ export function makeServer({ origin, email, hash, env, api, uiDirectory = defaul
       if (method === 'POST') return end(405);
       const asset = assets.get(url.pathname);
       if (!asset) return end(404,'페이지를 찾을 수 없습니다.');
+      if (url.pathname==='/' || url.pathname==='/index.html') {
+        const theme = await accountThemeAttribute(env.DB,'portable-owner');
+        return end(200,asset.data.toString().replace('<html lang="ko"','<html lang="ko"'+theme),asset.type);
+      }
       end(200, asset.data, asset.type);
     } catch (err) {
       end(err?.status ?? 500, err?.status === 413 ? err.message : '요청을 처리할 수 없습니다.');

@@ -1,3 +1,4 @@
+import {setThemeAccount} from './theme-settings.js';
 import {accountSession,node} from './platform-client.js?v=2';
 import {services} from './platform-services.js?v=1';
 
@@ -12,6 +13,8 @@ async function load() {
     document.querySelector('h1').textContent = '어디에서 시작할까요?';
     status.textContent = '한 계정으로 Work와 Study를 오갈 수 있어요.';
   } else {
+    setThemeAccount(session.id);
+    document.querySelector('#account-theme').hidden = false;
     status.textContent = session.email || 'ChatGPT 계정으로 로그인했어요.';
   }
   for (const [service,definition] of Object.entries(services)) {
