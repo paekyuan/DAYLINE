@@ -143,7 +143,11 @@ test('방문 일정은 기존 일정으로 저장되고 상담 기록을 완료 
   assert.equal(s.events.find(row=>row.id===id).status,'done');
   assert.equal(s.consultations.find(row=>row.event_id===id).meeting_result,'');
   assert.equal(s.consultations.find(row=>row.event_id===id).customer_id,null);
-  s=edit(s,'events',id,{status:'scheduled',customer_id:'c2'});
+  const {purpose,...place}=data.visit;
+  s=edit(s,'events',id,{status:'scheduled',customer_id:'c2',visit:place});
+  assert.equal(s.events.find(row=>row.id===id).visit.purpose,purpose);
+  s=edit(s,'events',null,{...data,customer_id:'c2',visit:place});
+  assert.equal(Object.hasOwn(s.events.find(row=>row.visit&&row.id!==id).visit,'purpose'),false);
   assert.equal(s.events.find(row=>row.id===id).visit.title,data.visit.title);
   assert.equal(s.consultations.find(row=>row.event_id===id).customer_id,'c2');
   assert.equal(s.consultations.find(row=>row.event_id===id).summary,'자료 후속 전달');

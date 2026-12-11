@@ -56,7 +56,7 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
         card.frame.dataset.loaded='true';
         card.retry?.remove();card.retry=null;
         if(!card.data?.sdkCheck)card.status.textContent=card.data?.notice||'';
-        if(card.active>0)card.frame.contentWindow?.postMessage({type:'martin-map-highlight',index:card.active},'*');
+        if(card.active>=0&&(compact||card.active>0))card.frame.contentWindow?.postMessage({type:'martin-map-highlight',index:card.active},'*');
         if(card.data?.sdkCheck)card.status.textContent='지도 SDK가 연결됐어요. REST 장소 검색 권한은 별도로 확인해야 해요.';
       }
       if(event.data?.type==='martin-map-error')card.fail?.(event.data.value);
@@ -64,17 +64,21 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
     }
   };
   addEventListener('message',listener);
-  function build(turn,session){
+  const theme=()=>document.documentElement.dataset.theme;
+  if(compact)addEventListener('dayline-theme-change',()=>{
+    for(const card of cards.values())card.frame?.contentWindow?.postMessage({type:'martin-map-theme',theme:theme()},'*');
+  });
+  function build(turn,session,controls){
     const data=entries.get(turn.id);
     if(!data&&!turn.map)return null;
     const cached=cards.get(turn.id);
     if(cached?.data===data&&cached?.session===session)return cached.element;
     const section=make('section',null,'ai-map-card');
-    section.setAttribute('aria-label','Martin 지도');
+    section.setAttribute('aria-label',compact?'방문 위치 지도':'Martin 지도');
     const card={data,session,element:section};
     cards.set(turn.id,card);
     const header=make('header',null,'ai-map-header');
-    header.append(make('strong','카카오 지도'));
+    if(!compact)header.append(make('strong','카카오 지도'));
     section.append(header);
     const status=make('p',data?.notice||'','ai-map-status');status.setAttribute('role','status');
     card.status=status;section.append(status);
@@ -118,7 +122,7 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
           card.stage='key';
           const value=await keyForFrame();
           if(initializedToken!==token||card.frame!==frame||!frame.isConnected)return;
-          frame.contentWindow.postMessage({type:'martin-map-init',token,key:value,places:positions,path,paths,diagnostic,showEmptyMap:data?.showEmptyMap===true},'*');
+          frame.contentWindow.postMessage({type:'martin-map-init',token,key:value,places:positions,path,paths,diagnostic,showEmptyMap:data?.showEmptyMap===true,compact,theme:compact?theme():undefined},'*');
         }catch{if(initializedToken===token)fail('key');}
       };
       frame.addEventListener('load',()=>{
@@ -127,7 +131,7 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
         if(frame.dataset.loaded!=='true')card.timer=setTimeout(()=>fail(card.stage),23000);
         frame.contentWindow?.postMessage({type:'martin-map-ping'},'*');
       });
-      frame.src='/martin-map-frame.html?v=visit-1';
+      frame.src='/martin-map-frame.html?v=visit-2';
       return frame;
     }
     if(!data?.places?.length&&!data?.showEmptyMap){
@@ -151,7 +155,7 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
       return section;
     }
     let active=Number.isInteger(data.activeIndex)?data.activeIndex:0;
-    const frame=mapFrame(data.places.map(({x,y,title,status,number,current})=>({x,y,title,status,number,current})),data.route?.path,false,data.paths);
+    const frame=mapFrame(data.places.map(({x,y,title,status,number,current,preview})=>({x,y,title,status,number,current,preview})),data.route?.path,false,data.paths);
     section.append(frame);
     const expand=button('전체 화면',async()=>{
       if(document.fullscreenElement===section){await document.exitFullscreen();return;}
@@ -173,6 +177,7 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
       card.frame?.contentWindow?.postMessage({type:'martin-map-relayout'},'*');
     });
     header.append(expand);
+    if(controls)section.append(controls);
     section.addEventListener('fullscreenchange',()=>{
       expand.textContent=document.fullscreenElement===section?'전체 화면 닫기':'전체 화면';
       card.frame?.contentWindow?.postMessage({type:'martin-map-relayout'},'*');
@@ -200,7 +205,7 @@ export function setupMapCards({api,endpoint,openRecord,schedule,pickPlace,compac
       return {item,pick};
     });
     function select(index,pan,notify=false){
-      if(!Number.isInteger(index)||!items[index])return;
+      if(!Number.isInteger(index)||!items[index]&&!(compact&&index===-1))return;
       active=index;card.active=index;
       if(notify)pickPlace?.(data.places[index]);
       items.forEach(({item,pick},i)=>{item.classList.toggle('active',i===active);pick.setAttribute('aria-pressed',String(i===active));});

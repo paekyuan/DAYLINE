@@ -7,7 +7,9 @@ import {I} from './dayline-icons.js';
 import {mountSwitcher,trackService} from './platform-client.js?v=2';
 import {notificationMenu} from './dashboard-notifications.js?v=official-1';
 import {createWidgets} from './widget-controls-weather.js?v=study-refinement';
-import {mountPlacePicker,visitDesk} from './visits.js?v=1';
+import {mountPlacePicker,visitDesk} from './visits.js?v=2';
+import {workWindows} from './work-window.js';
+import {buildVisitForm} from './visit-form.js';
 import {explicitDeadline,explicitTimes,legacyWorkSource,workEntryData,validDay} from './work-entry.js';
 import {health as protectedHealth} from './martin-privacy.js';
 import {timelineLayout,isAllDay} from './timeline.js?v=31';
@@ -151,8 +153,7 @@ async function load(){
  }
  if(!$('#ai-widget')?.dataset.ready){
    openChatDraft=setupChat(cloud,()=>aiEnabled,account.id,{qa:consultationQA,userAvatar:accountUi.avatar,findRecord:martinRecord,openRecord:record,scheduleMapVisit(place,visit){
-     const time=visit?.start?(visit.start+(visit.end?'–'+visit.end:'')+' '):'';
-     workForm('events',null,'',undefined,{visitDate:visit?.date,visitStart:visit?.start,visitEnd:visit?.end,visitPlace:place,visitSource:time+place.title+' 방문'+(place.address?'\n주소: '+place.address:'')});
+     visitForm({date:visit?.date,start:visit?.start,end:visit?.end,place});
    },photoTools:{
      customers:()=>state.customers,
      onSaved(packet){setPacket(packet);render();},
@@ -264,19 +265,19 @@ function radarPage(){
    (cards||'<p class="radar-empty">'+esc(radar.status==='분석 상태를 불러오지 못했어요.'?radar.status:'표시할 발견 항목이 없어요.')+'</p>')+'</section></div>';
 }
 async function radarCommand(body){return cloud('/api/radar',{method:'POST',body:JSON.stringify(body)})}
-async function mutate(command,success='저장했어요.'){
- if(working||!account)return false;
+async function mutate(command,success='저장했어요.',onError){
+ if(working||!account){onError?.('다른 변경사항을 저장하고 있어요. 잠시 후 다시 시도해 주세요.');return false;}
  working=true;
- const buttons=[...document.querySelectorAll('button:not(:disabled)')];
+ const buttons=[...document.querySelectorAll('button:not(:disabled)')].filter(button=>!button.closest('.work-windows,.work-dock')&&(!onError||!D.contains(button)));
  buttons.forEach(button=>button.disabled=true);
  try{
    setPacket(await cloud('/api/action',{method:'POST',body:JSON.stringify({version,command})}));
    if(radar.enabled&&(state.settings.external_ai?.enabled===true||state.settings.ai_consent&&state.settings.external_ai?.enabled!==false)){clearTimeout(radarDebounce);radarDebounce=setTimeout(()=>actions.radarRun().catch(e=>toast(e.message)),15000)}
-   if(D.open)D.close();
+   if(D.open&&!onError)D.close();
    render();
    toast(success);
    return true;
- }catch(error){if(account)showError(error.message);return false;}
+ }catch(error){if(account)(onError||showError)(error.message);return false;}
  finally{working=false;buttons.forEach(button=>button.disabled=false);}
 }
 function showError(msg){if(D.open){let el=$('.modalerror',D);if(el)el.textContent=msg;else toast(msg)}else toast(msg)}
@@ -378,7 +379,7 @@ function dashboard(){
 const widgetDesk=createWidgets({
  guest:isGuest,login:kind=>askLogin(kind==='messages'?'drafts':kind),
  api:cloud,icon:I,profile:accountUi.profile,errorToast:toast,
- launchMap(place){workForm('events',null,'',undefined,{visitPlace:place,visitSource:place.title+' 방문'});},
+ launchMap(place){visitForm({place});},
  actions:{icon:I,go,summary(tab,kind){
    if(kind==='contact'){customerQuery='';customerStatus='@follow';}
    if(kind==='customers'){customerQuery='';customerStatus='';}
@@ -621,12 +622,26 @@ function editForm(type,id,customer='',minute){
  }
  openConsultationForm({old,customer:old.customer_id||customer,date:old.date||today(),channel:old.channel||'전화'});
 }
+const workWindow = workWindows();
+function visitForm({id,date,place,customer,start,end,memo}={}){
+ const old=byId('events',id);
+ workWindow.open(id?'visit:'+id:'visit:new',{
+   title:old?'방문 수정':'방문 추가',icon:'visits',
+   build:(body,controls)=>buildVisitForm(body,controls,{
+     api:cloud,old,customers:state.customers,field,input,escape:esc,
+     date:old?localDate(old.start_at):date||chosenDay,
+     start:old?time(old.start_at):start,end:old?time(old.end_at):end,
+     place:old?.visit||place,customerId:old?.customer_id||customer,
+     memo:old?.notes??memo??'',
+     save:(command,onError)=>mutate(command,old?'방문을 수정했어요.':'방문을 등록했어요.',onError)
+   })
+ });
+}
 const visitsUi=visitDesk({api:cloud,today,localDate,offset:dayOffset,time,icon:I,
- formatDay:day=>koDate(day+'T12:00:00+09:00',{dateStyle:'full'}),
  edit({id,date,place,customer,task,contact}){
    if(task){workForm('tasks',null,customer||'',undefined);return;}
    if(contact){workForm('events',null,customer||'',undefined,{visitDate:date,visitSource:'고객 후속 연락',eventType:'followup'});return;}
-   workForm('events',id,customer||'',undefined,{visitDate:date,visitPlace:place,fromVisits:true});
+   visitForm({id,date,place,customer});
  },
  meeting:meetingForm,record,
  update:(id,status)=>mutate({op:'save',type:'events',id,data:{status}},status==='done'?'방문을 완료했어요.':status==='cancelled'?'방문을 취소했어요.':'방문 예정으로 변경했어요.'),
@@ -635,19 +650,18 @@ const visitsUi=visitDesk({api:cloud,today,localDate,offset:dayOffset,time,icon:I
 function workForm(type,id,customer,minute,prefill){
  const event=type==='events', old=byId(type,id);
  const day=event?(old?localDate(old.start_at):prefill?.visitDate||chosenDay):old?.due_at||prefill?.due||'';
- const label=event&&(old?.visit||prefill?.fromVisits||prefill?.visitPlace)?'방문 일정':event?'일정':'업무';
+ const label=event&&(old?.visit)?'방문 일정':event?'일정':'업무';
  const slot=Number.isInteger(minute)?clockTime(minute)+'–'+clockTime((minute+30)%1440)+' ':'';
  const source=old?.source_text??(old?legacyWorkSource(type,old):prefill?.visitSource??(prefill?.task?[prefill.title,prefill.task,prefill.issue].filter(Boolean).join('\n'):slot));
- const visitPlace=old?.visit??prefill?.visitPlace;
- const visitEnabled=Boolean(event&&(visitPlace||prefill?.fromVisits));
- const context={type,id,old,customer:old?.customer_id??customer,radar:!event&&prefill?.id?prefill:null,label,baseline:null,analysis:null,visitPlace,fromVisits:prefill?.fromVisits,eventType:prefill?.eventType};
+ const visitPlace=old?.visit;
+ const visitEnabled=Boolean(event&&visitPlace);
+ const context={type,id,old,customer:old?.customer_id??customer,radar:!event&&prefill?.id?prefill:null,label,baseline:null,analysis:null,visitPlace,eventType:prefill?.eventType};
  const visitFields=event?'<div class="wide"><label class="visit-work-toggle"><input name="is_visit" type="checkbox" '+(visitEnabled?'checked':'')+'> 방문 일정으로 표시</label>'+
   '<fieldset class="visit-work-fields" '+(visitEnabled?'':'hidden disabled')+'><div class="formgrid">'+
-  field('시작 시간',input('visit_start',old&&!isAllDay(old)?time(old.start_at):prefill?.visitStart,'time',true))+
-  field('종료 시간',input('visit_end',old&&!isAllDay(old)&&!old.start_only?time(old.end_at):prefill?.visitEnd,'time',true))+
+  field('시작 시간',input('visit_start',old&&!isAllDay(old)?time(old.start_at) : undefined,'time',true))+
+  field('종료 시간',input('visit_end',old&&!isAllDay(old)&&!old.start_only?time(old.end_at) : undefined,'time',true))+
   field('방문 장소',input('visit_title',visitPlace?.title))+
   field('방문 주소',input('visit_address',visitPlace?.address))+
-  field('방문 목적',input('visit_purpose',visitPlace?.purpose),true)+
   '<div class="wide visit-picker"><div class="visit-search"><input type="search" maxlength="160" aria-label="방문 장소 검색" value="'+esc(visitPlace?.address||visitPlace?.title||'')+'" placeholder="카카오맵에서 장소나 주소 검색"><button type="button" class="minor">검색</button></div><div class="visit-places" aria-live="polite"></div></div>'+
   '</div></fieldset></div>':'';
  const fields=field(event?'날짜':'마감일 (선택)',input('date',day,'date',event),true)+
@@ -1074,7 +1088,7 @@ if(form.id==='workForm'){
      if(!title&&!address)throw Error('방문 장소 또는 주소를 입력해 주세요.');
      const point=place&&title===place.title&&address===place.address&&Number.isFinite(place.x)&&Number.isFinite(place.y)?{x:place.x,y:place.y}:{};
      Object.assign(fields,{start_at:input.date+'T'+start+':00+09:00',end_at:input.date+'T'+end+':00+09:00',all_day:false,time_unspecified:false,start_only:false,
-       visit:{title,address,purpose:data.visit_purpose.trim(),...point}});
+       visit:{title,address,...point}});
    }else if(old?.visit)fields.visit=null;
  }
  if(radar){await radarCommand({op:'task',customer:radar.customer,id:radar.id,data:fields});D.close();await load();toast('업무를 등록했어요.');return;}

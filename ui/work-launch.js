@@ -16,7 +16,7 @@ async function launch() {
       // Existing Work entry still works if the new preference endpoint is unavailable.
     }
   }
-  await import('./dayline-dashboard-weather.js?v=design-system-1');
+  await import('./dayline-dashboard-weather.js?v=visits-2');
 }
 launch().catch(()=>{
   const link = node('a','업무 공간 다시 열기');

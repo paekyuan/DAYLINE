@@ -50,14 +50,15 @@ function loadTiles(payload){
   attempt();
 }
 function highlight(index,pan){
-  if(!overlays[index])return;
+  if(index!==-1&&!overlays[index])return;
   overlays.forEach((overlay,i)=>overlay.getContent().classList.toggle('selected',i===index));
   pinInfo?.close();
+  if(index===-1)return;
   if(pan)map.panTo(overlays[index].getPosition());
   const label=document.createElement('span');
   label.textContent=places[index].title;
   const container=document.createElement('div');
-  container.style.cssText='max-width:190px;padding:7px 10px;white-space:normal;overflow-wrap:anywhere';
+  container.className='map-pin-label';
   container.append(label);
   pinInfo=new kakao.maps.InfoWindow({position:overlays[index].getPosition(),content:container,removable:true});
   pinInfo.open(map);
@@ -74,9 +75,10 @@ function draw(payload){
     const content=document.createElement('button');
     content.type='button';
     const place=places[index];
-    content.textContent=place.current?'':place.status==='done'?'✓':place.number??index+1;
+    content.textContent=place.current?'':place.status==='done'?'✓':place.preview?'⌖':place.number??index+1;
     content.setAttribute('aria-label',places[index].title);
     content.style.cssText='width:32px;height:32px;border:2px solid var(--dlt-on-strong);border-radius:50%;background:var(--dlt-map-marker);color:var(--dlt-on-strong);font-size:14px;font-weight:700;box-shadow:0 1px 5px var(--dlt-shadow)';
+    if(payload.compact&&!place.current&&!place.preview&&place.status==='scheduled')content.style.background='var(--dlt-strong-surface)';
     if(place.current)content.style.cssText+=';width:17px;height:17px;background:var(--dlt-map-position);cursor:default';
     else if(place.status==='done')content.style.background='var(--dlt-map-completed)';
     else if(place.status==='cancelled')content.style.background='var(--dlt-map-cancelled)';
@@ -104,15 +106,20 @@ function draw(payload){
   if(typeof ResizeObserver==='function')new ResizeObserver(relayout).observe(box);
   addEventListener('resize',relayout);
 }
+function applyTheme(theme){
+  if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;
+}
 let loaded=false;
 addEventListener('message',event=>{
   if(event.source!==parent||event.origin!==origin)return;
   if(event.data?.type==='martin-map-ping'){tell('martin-map-frame-ready',frameToken);return;}
   if(event.data?.type==='martin-map-relayout'){requestAnimationFrame(relayout);return;}
   if(event.data?.type==='martin-map-highlight'){highlight(event.data.index,true);return;}
+  if(event.data?.type==='martin-map-theme'){applyTheme(event.data.theme);return;}
   if(event.data?.type!=='martin-map-init'||event.data.token!==frameToken||loaded)return;
   loaded=true;
-  const {key,places,path,paths,diagnostic,showEmptyMap}=event.data;
+  const {key,places,path,paths,diagnostic,showEmptyMap,compact,theme}=event.data;
+  if(compact){document.body.classList.add('visit-map-frame');applyTheme(theme);}
   if(typeof key!=='string'||!key.trim()){fail('key');return;}
   const script=document.createElement('script');
   script.referrerPolicy='origin';
@@ -123,7 +130,7 @@ addEventListener('message',event=>{
   script.addEventListener('load',()=>{
     if(!window.kakao?.maps?.load){fail('sdk-runtime');return;}
     setStage('sdk-runtime');
-    try{kakao.maps.load(()=>loadTiles({places,path,paths,diagnostic,showEmptyMap}));}catch(error){fail(error.name==='SecurityError'?'sandbox':'sdk-runtime');}
+    try{kakao.maps.load(()=>loadTiles({places,path,paths,diagnostic,showEmptyMap,compact}));}catch(error){fail(error.name==='SecurityError'?'sandbox':'sdk-runtime');}
   });
   document.head.append(script);
 });
