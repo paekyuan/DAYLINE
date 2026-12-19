@@ -23,3 +23,6 @@ launch().catch(()=>{
   link.href = '/work';
   document.querySelector('#main').replaceChildren(node('p','업무 공간을 불러오지 못했어요.'),link);
 });
+import('./liquid-glass.js?v=6').then(async ({installGlass}) => installGlass((await import('./appearance.js')).currentAppearance()))
+  .catch(() => console.warn('Liquid Glass unavailable'));
+

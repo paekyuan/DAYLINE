@@ -38,6 +38,7 @@ const worker = {
     const platformPage=['/','/work','/index.html','/account','/account/choose'].includes(path);
     const enabled=(studyPage||studyApiPath||platformPage||path==='/api/account/platform'||(path==='/api/notifications'&&request.headers.get('x-dayline-service')==='study'))&&await studyEnabled(env.DB);
     if(!enabled&&(studyPage||path==='/account/choose'))return new Response(null,{status:302,headers:{Location:'/work','Cache-Control':'private, no-store'}});
+    if(path==='/api/account/theme')return accountThemeApi(request,env,owner);
     if(path==='/api/account/platform')return accountApi(request,env,owner,enabled);
     if(studyApiPath)return enabled?studyApi(request,env,owner):json({error:'DAYLINE Study 운영이 일시 중단되었어요.'},503);
     if(!enabled&&path==='/api/notifications'&&request.headers.get('x-dayline-service')==='study')return json({error:'DAYLINE Study 운영이 일시 중단되었어요.'},503);
@@ -70,8 +71,9 @@ const worker = {
     }
     if(['study.html','platform-account.html'].includes(url.pathname.slice(1)))return new Response(null,{status:404});
     const entryAsset=workEntry||studyEntry?'index.html':accountEntry?'platform-account.html':null;
-    return serveAsset(request,entryAsset,studyEntry,enabled);
+    return serveAsset(request,entryAsset,studyEntry,enabled,workEntry?await accountThemeAttribute(env.DB,owner):'');
   }
 };
 
+import {accountThemeApi,accountThemeAttribute} from '../lib/account-theme.js';
 export default worker;
