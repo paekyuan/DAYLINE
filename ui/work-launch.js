@@ -23,3 +23,7 @@ launch().catch(()=>{
   link.href = '/work';
   document.querySelector('#main').replaceChildren(node('p','업무 공간을 불러오지 못했어요.'),link);
 });
+
+// Optional appearance enhancement must never block the Work entry point.
+import('./liquid-glass.js?v=1').then(({installGlass}) => installGlass())
+  .catch(() => console.warn('Liquid Glass unavailable'));
